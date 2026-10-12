@@ -130,3 +130,116 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	}
 	return $home;
 } );
+
+/* ---------- card links that point to the wrong service ---------- */
+
+/** Lowercase word tokens of a title without connector words. */
+function wow_title_tokens( $s ) {
+	static $stop = [ 'in', 'the', 'and', 'of', 'for', 'at', 'on', 'a', 'an', 'to', 'by', 'with', 'в', 'во', 'на', 'и', 'для', 'по', 'с', 'со', 'к', 'из' ];
+	$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( wp_strip_all_tags( (string) $s ) ), -1, PREG_SPLIT_NO_EMPTY );
+	return array_values( array_diff( $words, $stop ) );
+}
+
+/** Two words are the same when they differ only in the ending (Вена/Вене, Австрия/Австрии). */
+function wow_same_word( $a, $b ) {
+	if ( $a === $b ) return true;
+	$min = min( mb_strlen( $a ), mb_strlen( $b ) );
+	if ( $min < 4 ) return false;
+	$common = 0;
+	while ( $common < $min && mb_substr( $a, $common, 1 ) === mb_substr( $b, $common, 1 ) ) $common++;
+	return $common >= max( 3, $min - 2 );
+}
+
+/** Pages a card in the current context may link to: [ id => title ]. */
+function wow_card_candidates() {
+	static $cache = null;
+	if ( null !== $cache ) return $cache;
+	$cache = [];
+	$lang  = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
+	if ( is_front_page() ) {
+		$ids = get_posts( [ 'post_type' => 'project_catalog', 'post_status' => 'publish', 'post_parent' => 0, 'numberposts' => -1, 'fields' => 'ids', 'lang' => $lang ] );
+	} elseif ( is_singular( 'project_catalog' ) ) {
+		$root = (int) get_queried_object_id();
+		$cats = get_pages( [ 'post_type' => 'project_catalog', 'child_of' => $root, 'post_status' => 'publish', 'lang' => $lang ] );
+		$ids  = wp_list_pluck( $cats, 'ID' );
+		$in   = array_merge( [ $root ], $ids );
+		$ids  = array_merge( $ids, get_posts( [
+			'post_type' => 'wedding_project', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'lang' => $lang,
+			'meta_query' => [ [ 'key' => 'project_catalog', 'value' => array_map( 'strval', $in ), 'compare' => 'IN' ] ],
+		] ) );
+	} else {
+		return $cache;
+	}
+	foreach ( $ids as $id ) $cache[ (int) $id ] = get_the_title( $id );
+	return $cache;
+}
+
+/**
+ * The URL a card should link to. Keeps the stored link when it points into the
+ * current section (or, on the front page, to a top-level service); otherwise
+ * picks the page of this section whose title matches the card title; returns
+ * '' when there is no such page — better no button than one that opens an
+ * unrelated service (e.g. "Hostess" → a birthday in Rome).
+ */
+function wow_card_link( $link, $title, $country = '' ) {
+	if ( ! $link || ! ( is_front_page() || is_singular( 'project_catalog' ) ) ) return $link;
+	$candidates = wow_card_candidates();
+
+	// already pointing at a page of this section (candidates never include the current page)
+	static $urls = null;
+	if ( null === $urls ) {
+		$urls = [];
+		foreach ( array_keys( $candidates ) as $id ) $urls[ untrailingslashit( (string) get_permalink( $id ) ) ] = $id;
+	}
+	if ( isset( $urls[ untrailingslashit( $link ) ] ) ) return $link;
+
+	$card = wow_title_tokens( $title . ' ' . $country );
+	if ( ! $card ) return '';
+	$best = 0; $best_n = 0;
+	foreach ( $candidates as $id => $ctitle ) {
+		$ct = wow_title_tokens( $ctitle );
+		if ( ! $ct || count( $ct ) <= $best_n ) continue;
+		foreach ( $ct as $w ) {
+			$hit = false;
+			foreach ( $card as $cw ) if ( wow_same_word( $w, $cw ) ) { $hit = true; break; }
+			if ( ! $hit ) continue 2;
+		}
+		$best = $id; $best_n = count( $ct );
+	}
+	return $best ? get_permalink( $best ) : '';
+}
+
+/**
+ * Front page service cards in a translation: when the stored link is wrong,
+ * use the translation of the page the same card links to on the
+ * default-language front page; then fall back to wow_card_link().
+ */
+function wow_front_card_link( $link, $title, $index ) {
+	if ( ! is_front_page() || ! function_exists( 'pll_current_language' ) || pll_current_language() === pll_default_language() ) {
+		return wow_card_link( $link, $title );
+	}
+	$candidates = wow_card_candidates();
+	foreach ( array_keys( $candidates ) as $id ) {
+		if ( untrailingslashit( (string) get_permalink( $id ) ) === untrailingslashit( (string) $link ) ) return $link;
+	}
+	static $default_cards = null;
+	if ( null === $default_cards ) {
+		$default_cards = [];
+		$front = (int) get_option( 'page_on_front' );
+		$def   = $front ? (int) pll_get_post( $front, pll_default_language() ) : 0;
+		foreach ( (array) ( $def ? get_field( 'page_sections', $def ) : [] ) as $row ) {
+			if ( ( $row['acf_fc_layout'] ?? '' ) === 'specialise' ) { $default_cards = (array) ( $row['specialise_cards'] ?? [] ); break; }
+		}
+	}
+	$def_link = wow_resolve_link( $default_cards[ $index ]['link'] ?? '' );
+	if ( $def_link ) {
+		$top = get_posts( [ 'post_type' => 'project_catalog', 'post_status' => 'publish', 'post_parent' => 0, 'numberposts' => -1, 'fields' => 'ids', 'lang' => pll_default_language() ] );
+		foreach ( $top as $id ) {
+			if ( untrailingslashit( (string) get_permalink( $id ) ) !== untrailingslashit( $def_link ) ) continue;
+			$tr = (int) pll_get_post( $id, pll_current_language() );
+			if ( $tr && 'publish' === get_post_status( $tr ) ) return get_permalink( $tr );
+			break;
+		}
+	}
+	return wow_card_link( $link, $title );
+}

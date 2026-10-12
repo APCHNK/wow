@@ -18,13 +18,14 @@ $specialise_desc = wow_field('specialise_desc') ?: 'From concept to execution â€
                 <?php
                 $cards = wow_field('specialise_cards');
                 if (!empty($cards)) :
-                    foreach ($cards as $card) :
+                    foreach ($cards as $card_index => $card) :
                         $link = wow_resolve_link($card['link'] ?? '');
                         if (!$link) continue;
                         $image = (string) ($card['image'] ?? '');
                         $title = (string) ($card['title'] ?? '');
                         $btn = (string) ($card['button_text'] ?? '');
                         if ($btn === '') $btn = 'Show more';
+                        $link = wow_front_card_link($link, $title, $card_index);
                 ?>
                 <div class="swiper-slide">
                     <div class="specialise-card">
@@ -33,7 +34,9 @@ $specialise_desc = wow_field('specialise_desc') ?: 'From concept to execution â€
                         <?php endif; ?>
                         <div class="card-content">
                             <h3 class="card-title"><?php echo esc_html($title); ?></h3>
+                            <?php if ($link) : ?>
                             <a href="<?php echo esc_url($link); ?>" class="card-btn"><?php echo esc_html($btn); ?></a>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
