@@ -33,9 +33,15 @@ add_action( 'template_redirect', function () {
 	$front = (int) get_option( 'page_on_front' );
 	if ( ! $front ) return;
 
-	// /page/N/ on the front page is a copy of the front page
-	if ( is_front_page() && max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) ) > 1 ) {
-		wp_safe_redirect( function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ), 301 );
+	// /page/N/ (and /ru/page/N/) only repeats the front page: the request
+	// carries nothing but the page number and the language
+	global $wp;
+	$qv     = array_diff_key( (array) $wp->query_vars, [ 'paged' => 1, 'page' => 1, 'lang' => 1 ] );
+	$paged  = max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+	if ( $paged > 1 && ( is_front_page() || ( ! $qv && ! is_search() ) ) ) {
+		$lang = (string) get_query_var( 'lang' );
+		$home = untrailingslashit( get_option( 'home' ) ) . '/';
+		wp_safe_redirect( $lang && function_exists( 'pll_default_language' ) && $lang !== pll_default_language() ? $home . $lang . '/' : $home, 301 );
 		exit;
 	}
 
