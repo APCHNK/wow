@@ -35,7 +35,8 @@ add_action('wp_enqueue_scripts', 'wow_enqueue_assets');
 
 // Mux Player (≈320 KB of JS + several MB of video) is loaded only on pages
 // that have a player, only after the page has loaded and only when a player
-// comes near the viewport; until then the video's poster frame is shown.
+// comes near the viewport (after the first interaction or 4 s); until then
+// the video's poster frame is shown.
 // Phones get at most 720p.
 function wow_add_mux_player() {
     ?>
@@ -62,8 +63,15 @@ function wow_add_mux_player() {
         }, { rootMargin: '300px' });
         players.forEach(function (p) { io.observe(p); });
     }
-    if (document.readyState === 'complete') watch(); else window.addEventListener('load', watch);
-    setTimeout(watch, 2500);
+    // start after the first interaction or 4 s after load, so the video does
+    // not compete with the first screen for bandwidth
+    function arm() {
+        ['scroll', 'pointerdown', 'touchstart', 'keydown', 'mousemove'].forEach(function (ev) {
+            window.addEventListener(ev, watch, { once: true, passive: true });
+        });
+        setTimeout(watch, 4000);
+    }
+    if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
 })();
 </script>
     <?php
