@@ -24,6 +24,7 @@ function wow_fc_common_layouts($prefix) {
                 ['key' => 'field_' . $p . '_hero_subtitle_top', 'label' => 'Subtitle Top', 'name' => 'hero_subtitle_top', 'type' => 'text', 'default_value' => 'WE CREATE'],
                 ['key' => 'field_' . $p . '_hero_title', 'label' => 'Title', 'name' => 'hero_title', 'type' => 'text', 'default_value' => 'WOW EVENT'],
                 ['key' => 'field_' . $p . '_hero_subtitle_bottom', 'label' => 'Subtitle Bottom', 'name' => 'hero_subtitle_bottom', 'type' => 'text', 'default_value' => 'IN THE WORLD'],
+                ['key' => 'field_' . $p . '_hero_h1', 'label' => 'Page H1 (descriptive)', 'name' => 'hero_h1', 'type' => 'text', 'instructions' => 'Plain description of the page shown under the hero as its H1, e.g. "Luxury Event Planning & Entertainment Booking in Europe". When filled, the big title above stays as decoration and this line is the H1.'],
                 ['key' => 'field_' . $p . '_hero_video', 'label' => 'Mux Playback ID', 'name' => 'hero_video', 'type' => 'text', 'instructions' => 'Paste Mux Playback ID from dashboard.mux.com'],
             ],
         ],
@@ -169,6 +170,7 @@ function wow_fc_common_layouts($prefix) {
             'sub_fields' => [
                 ['key' => 'field_' . $p . '_archive_hero_title', 'label' => 'Title', 'name' => 'archive_hero_title', 'type' => 'text', 'instructions' => 'Use [wow_diamond] shortcode to insert decorative diamond'],
                 ['key' => 'field_' . $p . '_archive_hero_subtitle', 'label' => 'Subtitle', 'name' => 'archive_hero_subtitle', 'type' => 'text'],
+                ['key' => 'field_' . $p . '_archive_hero_h1', 'label' => 'Page H1 (descriptive)', 'name' => 'archive_hero_h1', 'type' => 'text', 'instructions' => 'Plain description of the page shown above the subtitle as its H1, e.g. "Luxury Destination Wedding Planning in Europe". When filled, the big title stays as decoration and this line is the H1.'],
                 ['key' => 'field_' . $p . '_archive_hero_image', 'label' => 'Image', 'name' => 'archive_hero_image', 'type' => 'image', 'return_format' => 'url', 'preview_size' => 'medium'],
             ],
         ],
