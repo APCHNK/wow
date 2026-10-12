@@ -148,7 +148,8 @@ function wow_same_word( $a, $b ) {
 	$common = 0;
 	while ( $common < $min && mb_substr( $a, $common, 1 ) === mb_substr( $b, $common, 1 ) ) $common++;
 	if ( $common === $min && abs( mb_strlen( $a ) - mb_strlen( $b ) ) <= 2 ) return true; // Рим / Риме, not Бат / Батуми
-	if ( $min >= 4 && $common >= max( 3, $min - 2 ) ) return true; // Вена / Вене, Австрия / Австрии
+	// only the ending differs: Вена / Вене, Австрия / Австрии — not Paris / Party, Porto / Portugal
+	if ( $min >= 4 && $common >= $min - 1 && abs( mb_strlen( $a ) - mb_strlen( $b ) ) <= 2 ) return true;
 	return $min >= 5 && wow_edit_distance_1( $a, $b );          // Мицва / Митцва
 }
 
