@@ -6,7 +6,8 @@
  * - POST /wp-json/g5/v1/lead → validated, rate-limited, honeypot + minimum
  *   fill time against bots, saved as a private "Lead" post (backup / CRM
  *   export) and e-mailed to info@golden5event.com.
- * - Mail goes straight to the domain's Google MX: the server also has a local
+ * - Mail goes straight to the domain's Google MX (no Reply-To: Gmail warns about
+ *   it; the client's contacts open the body): the server also has a local
  *   mailbox for golden5event.com, so wp_mail() to info@ would stay on the
  *   server. wp_mail() is the fallback.
  * - Budget: the visitor's text is kept verbatim next to the parsed number and
@@ -226,7 +227,7 @@ function wow_lead_submit( WP_REST_Request $req ) {
 		'Page'         => $f['page'],
 	];
 	foreach ( $attr as $k => $v ) $lines[ 'Source: ' . $k ] = $v;
-	$body = '';
+	$body = 'Reply to the client: ' . $f['email'] . ( $f['phone'] ? ' / ' . $f['phone'] : '' ) . "\n\n";
 	foreach ( $lines as $k => $v ) if ( $v !== '' && $v !== null ) $body .= $k . ': ' . $v . "\n";
 
 	$subject = sprintf( 'Golden5Event request: %s — %s%s', $f['event_type'], $f['place'], $f['event_date'] ? ' — ' . $f['event_date'] : '' );
@@ -259,11 +260,12 @@ function wow_lead_mail( $to, $subject, $body, $reply_to, $reply_name ) {
 		$m->CharSet    = 'UTF-8';
 		$m->setFrom( 'noreply@golden5event.com', 'Golden5Event website' );
 		$m->addAddress( $to );
-		$m->addReplyTo( $reply_to, $reply_name );
+		// no Reply-To: Gmail flags mail "from golden5event.com" whose replies go
+		// elsewhere; the visitor's address is the first line of the body instead
 		$m->Subject = $subject;
 		$m->Body    = $body;
 		return $m->send();
 	} catch ( Exception $e ) {
-		return wp_mail( $to, $subject, $body, [ 'Reply-To: ' . $reply_name . ' <' . $reply_to . '>' ] );
+		return wp_mail( $to, $subject, $body );
 	}
 }
