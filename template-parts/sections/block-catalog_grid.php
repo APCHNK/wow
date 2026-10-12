@@ -22,7 +22,7 @@ $country_svg = '<svg class="happen-title-border" preserveAspectRatio="none" widt
  */
 if (!function_exists('wow_catalog_card')) {
 function wow_catalog_card($image_url, $thumb_html, $link, $title, $country, $desc_slides, $button_text, $country_svg, $alt = '') {
-    if (!$link) return;
+    // an empty $link renders the card without its button (see wow_card_link())
     ?>
     <div class="project">
         <div class="project-img">
@@ -54,7 +54,9 @@ function wow_catalog_card($image_url, $thumb_html, $link, $title, $country, $des
                 </div>
             </div>
             <?php endif; ?>
+            <?php if ($link) : ?>
             <a href="<?php echo esc_url($link); ?>" class="project-link"><?php echo esc_html($button_text !== '' ? $button_text : pll__('Show more')); ?></a>
+            <?php endif; ?>
         </div>
     </div>
     <?php
@@ -75,6 +77,7 @@ function wow_catalog_card($image_url, $thumb_html, $link, $title, $country, $des
             $country = (string) ($card['country'] ?? '');
             $desc = is_array($card['desc_slider'] ?? null) ? $card['desc_slider'] : [];
             $btn = (string) ($card['button_text'] ?? '');
+            $link = wow_card_link($link, $title, $country);
             wow_catalog_card($image, '', $link, $title, $country, $desc, $btn, $country_svg, $title);
         endforeach;
     else :
