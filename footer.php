@@ -21,6 +21,8 @@
                 </span>
                 <span><?php echo esc_html(pll__($footer_btn_text)); ?></span>
             </a>
+            <?php $lead_ru = function_exists('pll_current_language') && pll_current_language() === 'ru'; ?>
+            <button type="button" class="footer-lead-btn" data-open-lead-form><?php echo $lead_ru ? 'Оставить заявку' : 'Request a proposal'; ?></button>
         </div>
         <div class="footer-right">
             <div class="footer-contact">
@@ -46,6 +48,7 @@
             </g>
             </svg>
         </a>
+        <?php if ($footer_facebook && $footer_facebook !== '#') : ?>
         <a href="<?php echo esc_url($footer_facebook); ?>" class="footer-social-link" aria-label="Facebook">
             <svg width="78" height="78" viewBox="0 0 78 78" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <g id="face" opacity="0.801386">
@@ -54,6 +57,7 @@
                 </g>
             </svg>
         </a>
+        <?php endif; ?>
     </div>
 </footer>
 
