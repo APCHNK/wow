@@ -144,10 +144,11 @@ function wow_title_tokens( $s ) {
 function wow_same_word( $a, $b ) {
 	if ( $a === $b ) return true;
 	$min = min( mb_strlen( $a ), mb_strlen( $b ) );
-	if ( $min < 4 ) return false;
+	if ( $min < 3 ) return false;
 	$common = 0;
 	while ( $common < $min && mb_substr( $a, $common, 1 ) === mb_substr( $b, $common, 1 ) ) $common++;
-	return $common >= max( 3, $min - 2 );
+	if ( $common === $min ) return true;                // Рим / Риме
+	return $min >= 4 && $common >= max( 3, $min - 2 ); // Вена / Вене, Австрия / Австрии
 }
 
 /** Pages a card in the current context may link to: [ id => title ]. */
@@ -195,10 +196,31 @@ function wow_card_link( $link, $title, $country = '' ) {
 
 	$card = wow_title_tokens( $title . ' ' . $country );
 	if ( ! $card ) return '';
+
+	// Words every page of the section shares ("Corporate Events", "Свадьба")
+	// say nothing about which page a card means: compare only the rest —
+	// the place (country / city), in whatever language the card mixes in.
+	static $distinct = null;
+	if ( null === $distinct ) {
+		$distinct = [];
+		$all      = array_map( 'wow_title_tokens', $candidates );
+		$df       = [];
+		foreach ( $all as $tokens ) foreach ( array_unique( $tokens ) as $w ) $df[ $w ] = ( $df[ $w ] ?? 0 ) + 1;
+		$section  = is_singular( 'project_catalog' ) ? wow_title_tokens( get_the_title( get_queried_object_id() ) ) : [];
+		foreach ( $all as $id => $tokens ) {
+			$keep = [];
+			foreach ( $tokens as $w ) {
+				if ( count( $all ) > 2 && ( $df[ $w ] ?? 0 ) > count( $all ) * 0.4 ) continue;
+				foreach ( $section as $sw ) if ( wow_same_word( $w, $sw ) ) continue 2;
+				$keep[] = $w;
+			}
+			$distinct[ $id ] = $keep ?: $tokens;
+		}
+	}
+
 	$best = 0; $best_n = 0;
-	foreach ( $candidates as $id => $ctitle ) {
-		$ct = wow_title_tokens( $ctitle );
-		if ( ! $ct || count( $ct ) <= $best_n ) continue;
+	foreach ( $distinct as $id => $ct ) {
+		if ( count( $ct ) <= $best_n ) continue;
 		foreach ( $ct as $w ) {
 			$hit = false;
 			foreach ( $card as $cw ) if ( wow_same_word( $w, $cw ) ) { $hit = true; break; }
