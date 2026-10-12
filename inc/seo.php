@@ -148,7 +148,24 @@ function wow_same_word( $a, $b ) {
 	$common = 0;
 	while ( $common < $min && mb_substr( $a, $common, 1 ) === mb_substr( $b, $common, 1 ) ) $common++;
 	if ( $common === $min && abs( mb_strlen( $a ) - mb_strlen( $b ) ) <= 2 ) return true; // Рим / Риме, not Бат / Батуми
-	return $min >= 4 && $common >= max( 3, $min - 2 ); // Вена / Вене, Австрия / Австрии
+	if ( $min >= 4 && $common >= max( 3, $min - 2 ) ) return true; // Вена / Вене, Австрия / Австрии
+	return $min >= 5 && wow_edit_distance_1( $a, $b );          // Мицва / Митцва
+}
+
+/** True when two words differ by one inserted, deleted or replaced letter. */
+function wow_edit_distance_1( $a, $b ) {
+	$a = preg_split( '//u', $a, -1, PREG_SPLIT_NO_EMPTY );
+	$b = preg_split( '//u', $b, -1, PREG_SPLIT_NO_EMPTY );
+	if ( abs( count( $a ) - count( $b ) ) > 1 ) return false;
+	if ( count( $a ) > count( $b ) ) [ $a, $b ] = [ $b, $a ];
+	$i = $j = $diff = 0;
+	while ( $i < count( $a ) && $j < count( $b ) ) {
+		if ( $a[ $i ] === $b[ $j ] ) { $i++; $j++; continue; }
+		if ( ++$diff > 1 ) return false;
+		if ( count( $a ) === count( $b ) ) $i++;
+		$j++;
+	}
+	return $diff + ( count( $b ) - $j ) + ( count( $a ) - $i ) <= 1;
 }
 
 /** Pages a card in the current context may link to: [ id => title ]. */
