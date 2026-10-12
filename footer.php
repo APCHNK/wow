@@ -21,8 +21,6 @@
                 </span>
                 <span><?php echo esc_html(pll__($footer_btn_text)); ?></span>
             </a>
-            <?php $lead_ru = function_exists('pll_current_language') && pll_current_language() === 'ru'; ?>
-            <button type="button" class="footer-lead-btn" data-open-lead-form><?php echo $lead_ru ? 'Оставить заявку' : 'Request a proposal'; ?></button>
         </div>
         <div class="footer-right">
             <div class="footer-contact">
