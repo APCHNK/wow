@@ -340,3 +340,33 @@ add_filter( 'wpseo_metadesc', function ( $desc ) {
 		? 'Все проекты Golden5Event: свадьбы, частные вечеринки, корпоративные мероприятия, дни рождения и Бар и Бат Митцвы в странах Европы.'
 		: 'All Golden5Event projects: weddings, private parties, corporate events, birthdays and Bar & Bat Mitzvahs across Europe.';
 } );
+
+/* ---------- IndexNow: tell Bing / Yandex / Seznam about changed pages ---------- */
+
+/**
+ * Key lives in the option wow_indexnow_key, the matching <key>.txt file in
+ * the site root. On every publish/update of a page, catalog or project the
+ * URL (and its translations) is sent once to api.indexnow.org.
+ */
+add_action( 'save_post', function ( $post_id, $post ) {
+	$key = (string) get_option( 'wow_indexnow_key' );
+	if ( ! $key || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) return;
+	if ( 'publish' !== $post->post_status || ! in_array( $post->post_type, [ 'page', 'project_catalog', 'wedding_project' ], true ) ) return;
+	static $sent = [];
+	$ids = function_exists( 'pll_get_post_translations' ) ? array_values( (array) pll_get_post_translations( $post_id ) ) : [];
+	$ids[] = $post_id;
+	$urls = [];
+	foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+		if ( isset( $sent[ $id ] ) || 'publish' !== get_post_status( $id ) ) continue;
+		$sent[ $id ] = 1;
+		$urls[] = get_permalink( $id );
+	}
+	if ( ! $urls ) return;
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	wp_remote_post( 'https://api.indexnow.org/indexnow', [
+		'blocking' => false,
+		'timeout'  => 5,
+		'headers'  => [ 'Content-Type' => 'application/json; charset=utf-8' ],
+		'body'     => wp_json_encode( [ 'host' => $host, 'key' => $key, 'keyLocation' => home_url( "/{$key}.txt" ), 'urlList' => $urls ] ),
+	] );
+}, 20, 2 );
