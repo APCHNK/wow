@@ -20,7 +20,7 @@ $hero_h1 = trim((string) wow_field('hero_h1'));
     <div class="hero-video">
         <?php if ($hero_video) : ?>
             <?php $poster = 'https://image.mux.com/' . rawurlencode($hero_video) . '/thumbnail.webp?width=1280&time=0'; ?>
-            <mux-player data-lazy playback-id="<?php echo esc_attr($hero_video); ?>" poster="<?php echo esc_url($poster); ?>" autoplay muted loop stream-type="on-demand" default-hidden-captions playback-rates="" no-hot-keys preload="auto" prefer-playback="mse" min-resolution="720p" max-resolution="1080p"><img class="mux-poster" src="<?php echo esc_url($poster); ?>" alt="" decoding="async"></mux-player>
+            <mux-player data-lazy playback-id="<?php echo esc_attr($hero_video); ?>" poster="<?php echo esc_url($poster); ?>" autoplay muted loop stream-type="on-demand" default-hidden-captions playback-rates="" no-hot-keys preload="auto" prefer-playback="mse" min-resolution="720p" max-resolution="1080p"><img class="mux-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high" decoding="async"></mux-player>
         <?php endif; ?>
     </div>
 </section>
