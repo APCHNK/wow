@@ -192,7 +192,7 @@ function wow_card_link( $link, $title, $country = '' ) {
 		$urls = [];
 		foreach ( array_keys( $candidates ) as $id ) $urls[ untrailingslashit( (string) get_permalink( $id ) ) ] = $id;
 	}
-	if ( isset( $urls[ untrailingslashit( $link ) ] ) ) return $link;
+	$stored_in_section = isset( $urls[ untrailingslashit( $link ) ] );
 
 	$card = wow_title_tokens( $title . ' ' . $country );
 	if ( ! $card ) return '';
@@ -200,13 +200,14 @@ function wow_card_link( $link, $title, $country = '' ) {
 	// Words every page of the section shares ("Corporate Events", "Свадьба")
 	// say nothing about which page a card means: compare only the rest —
 	// the place (country / city), in whatever language the card mixes in.
-	static $distinct = null;
+	static $distinct = null, $common = [], $section = [];
 	if ( null === $distinct ) {
 		$distinct = [];
 		$all      = array_map( 'wow_title_tokens', $candidates );
 		$df       = [];
 		foreach ( $all as $tokens ) foreach ( array_unique( $tokens ) as $w ) $df[ $w ] = ( $df[ $w ] ?? 0 ) + 1;
 		$section  = is_singular( 'project_catalog' ) ? wow_title_tokens( get_the_title( get_queried_object_id() ) ) : [];
+		foreach ( $df as $w => $n ) if ( count( $all ) > 2 && $n > count( $all ) * 0.4 ) $common[] = $w;
 		foreach ( $all as $id => $tokens ) {
 			$keep = [];
 			foreach ( $tokens as $w ) {
@@ -228,7 +229,19 @@ function wow_card_link( $link, $title, $country = '' ) {
 		}
 		$best = $id; $best_n = count( $ct );
 	}
-	return $best ? get_permalink( $best ) : '';
+	if ( $best ) return get_permalink( $best );
+
+	// No page of this section matches. A stored in-section link is kept only
+	// when the card names no place of its own (nothing beyond the section's
+	// shared words); a card for a place without a page gets no button.
+	if ( $stored_in_section ) {
+		$own = array_filter( $card, function ( $w ) use ( $common, $section ) {
+			foreach ( array_merge( $common, $section ) as $x ) if ( wow_same_word( $w, $x ) ) return false;
+			return true;
+		} );
+		if ( ! $own ) return $link;
+	}
+	return '';
 }
 
 /**
