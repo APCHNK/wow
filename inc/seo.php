@@ -1,0 +1,126 @@
+<?php
+/**
+ * Technical SEO layer (golden5event SEO audit, Oct 2026).
+ *
+ * - wow_heading_tag(): the first page-title block on a page renders as <h1>,
+ *   every later one (e.g. the FAQ title under a project hero) as <h2>, so a
+ *   page has exactly one H1.
+ * - Front page translations live at /{lang}/: the RU front page slug URL
+ *   (/ru/golden-5-event/) and /page/N/ copies of the front page 301 there.
+ * - x-default hreflang → the English version.
+ * - One brand entity in the Yoast graph: Organization "Golden5Event" with
+ *   the public email, phone and social profiles; WebSite name without the
+ *   unsupported "Best Event Agency" tagline.
+ * - Breadcrumbs (visible Yoast trail + BreadcrumbList) follow the real
+ *   hierarchy: Home → service → country → city.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+const WOW_BRAND = 'Golden5Event';
+
+function wow_heading_tag() {
+	static $h1_done = false;
+	if ( $h1_done ) return 'h2';
+	$h1_done = true;
+	return 'h1';
+}
+
+/* ---------- front page translations / pagination duplicates ---------- */
+
+add_action( 'template_redirect', function () {
+	if ( is_preview() || ! function_exists( 'pll_get_post_translations' ) ) return;
+	$front = (int) get_option( 'page_on_front' );
+	if ( ! $front ) return;
+
+	// /page/N/ on the front page is a copy of the front page
+	if ( is_front_page() && max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) ) > 1 ) {
+		wp_safe_redirect( function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ), 301 );
+		exit;
+	}
+
+	// a front page translation requested by its own slug (/ru/golden-5-event/)
+	if ( ! is_page() ) return;
+	$id   = (int) get_queried_object_id();
+	$lang = array_search( $id, array_map( 'intval', (array) pll_get_post_translations( $front ) ), true );
+	if ( ! $lang || $lang === pll_default_language() ) return;
+	$target = untrailingslashit( get_option( 'home' ) ) . '/' . $lang . '/';
+	$path   = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH );
+	if ( trailingslashit( $path ) !== wp_parse_url( $target, PHP_URL_PATH ) ) {
+		wp_safe_redirect( $target, 301 );
+		exit;
+	}
+}, 5 );
+
+/* ---------- hreflang x-default ---------- */
+
+add_filter( 'pll_rel_hreflang_attributes', function ( $hreflangs ) {
+	if ( isset( $hreflangs['x-default'] ) || ! function_exists( 'pll_default_language' ) ) return $hreflangs;
+	$default = pll_default_language( 'slug' );
+	foreach ( $hreflangs as $code => $url ) {
+		if ( $code === $default || strpos( $code, $default . '-' ) === 0 ) {
+			$hreflangs['x-default'] = $url;
+			break;
+		}
+	}
+	return $hreflangs;
+} );
+
+/* ---------- brand entity ---------- */
+
+add_filter( 'wpseo_schema_organization', function ( $data ) {
+	$data['name']          = WOW_BRAND;
+	$data['alternateName'] = 'Golden 5 Event';
+	$data['email']         = 'info@golden5event.com';
+	$data['telephone']     = '+34658574201';
+	$data['sameAs']        = array_values( array_unique( array_merge(
+		(array) ( $data['sameAs'] ?? [] ),
+		[ 'https://www.instagram.com/golden5_global/' ]
+	) ) );
+	$data['contactPoint'] = [
+		'@type'             => 'ContactPoint',
+		'contactType'       => 'customer service',
+		'email'             => 'info@golden5event.com',
+		'telephone'         => '+34658574201',
+		'availableLanguage' => [ 'English', 'Russian' ],
+	];
+	return $data;
+} );
+
+add_filter( 'wpseo_schema_website', function ( $data ) {
+	$data['name'] = WOW_BRAND;
+	unset( $data['description'] ); // "Best Event Agency" — an unsupported superlative
+	if ( isset( $data['alternateName'] ) && $data['alternateName'] === WOW_BRAND ) $data['alternateName'] = 'Golden 5 Event';
+	return $data;
+} );
+
+/* ---------- breadcrumbs follow the catalog hierarchy ---------- */
+
+/** Ancestors (top-level first) + the post itself, for project_catalog / wedding_project. */
+function wow_breadcrumb_chain( $post ) {
+	$chain = [];
+	if ( 'wedding_project' === $post->post_type ) {
+		$catalog = (int) get_post_meta( $post->ID, 'project_catalog', true );
+		$cat     = $catalog ? get_post( $catalog ) : null;
+		if ( $cat ) $chain = wow_breadcrumb_chain( $cat );
+	} elseif ( 'project_catalog' === $post->post_type ) {
+		foreach ( array_reverse( get_post_ancestors( $post ) ) as $aid ) {
+			if ( $a = get_post( $aid ) ) $chain[] = $a;
+		}
+	} else {
+		return [];
+	}
+	$chain[] = $post;
+	return $chain;
+}
+
+add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+	if ( ! is_singular( [ 'project_catalog', 'wedding_project' ] ) ) return $links;
+	$chain = wow_breadcrumb_chain( get_queried_object() );
+	if ( ! $chain ) return $links;
+	$home = $links ? [ $links[0] ] : [ [ 'url' => function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ), 'text' => 'Home' ] ];
+	foreach ( $chain as $p ) {
+		$home[] = [ 'url' => get_permalink( $p ), 'text' => get_the_title( $p ), 'id' => $p->ID ];
+	}
+	return $home;
+} );

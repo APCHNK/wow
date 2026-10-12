@@ -12,7 +12,8 @@ if (is_array($image_raw)) {
 if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
 ?>
 <section class="wedding-projects-hero">
-    <div class="wedding-projects-hero-title">
+    <?php $h = wow_heading_tag(); ?>
+    <<?php echo $h; ?> class="wedding-projects-hero-title">
         <?php
         $parts = preg_split('/(\[wow_diamond\])/', $title, -1, PREG_SPLIT_DELIM_CAPTURE);
         foreach ($parts as $part) {
@@ -23,7 +24,7 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
             }
         }
         ?>
-    </div>
+    </<?php echo $h; ?>>
     <div class="wedding-projects-hero-bottom">
         <div class="wedding-projects-hero-subtitle">
             <?php echo esc_html($subtitle); ?>

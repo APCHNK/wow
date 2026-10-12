@@ -7,7 +7,7 @@ $inline_only = is_tax() || is_category() || is_tag() || is_post_type_archive();
 ?>
 <?php if (!$inline_only) : ?>
 <section class="faq-hero">
-    <h1 class="faq-hero-title"><?php echo esc_html($faq_title); ?></h1>
+    <?php $h = wow_heading_tag(); ?><<?php echo $h; ?> class="faq-hero-title"><?php echo esc_html($faq_title); ?></<?php echo $h; ?>>
     <div class="wedding-projects-breadcrumb">
         <a href="<?php echo home_url(); ?>"><?php pll_e('MAIN'); ?></a>
         <svg xmlns="http://www.w3.org/2000/svg" width="8" height="12" viewBox="0 0 8 12" fill="none">
