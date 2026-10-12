@@ -126,7 +126,7 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	if ( ! $chain ) return $links;
 	$home = $links ? [ $links[0] ] : [ [ 'url' => function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ), 'text' => 'Home' ] ];
 	foreach ( $chain as $p ) {
-		$home[] = [ 'url' => get_permalink( $p ), 'text' => get_the_title( $p ), 'id' => $p->ID ];
+		$home[] = [ 'url' => get_permalink( $p ), 'text' => html_entity_decode( get_post_field( 'post_title', $p ), ENT_QUOTES, 'UTF-8' ), 'id' => $p->ID ];
 	}
 	return $home;
 } );
