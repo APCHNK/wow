@@ -1,6 +1,7 @@
 <?php
 $title = wow_field('archive_hero_title', 'Our [wow_diamond] Wedding Projects');
 $subtitle = wow_field('archive_hero_subtitle', 'Please take a look at our catalog of Weddings projects');
+$page_h1 = trim((string) wow_field('archive_hero_h1', ''));
 $image_raw = wow_field('archive_hero_image');
 if (is_array($image_raw)) {
     $image = (string) ($image_raw['url'] ?? '');
@@ -12,7 +13,7 @@ if (is_array($image_raw)) {
 if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
 ?>
 <section class="wedding-projects-hero">
-    <?php $h = wow_heading_tag(); ?>
+    <?php $h = $page_h1 ? 'div' : wow_heading_tag(); ?>
     <<?php echo $h; ?> class="wedding-projects-hero-title">
         <?php
         $parts = preg_split('/(\[wow_diamond\])/', $title, -1, PREG_SPLIT_DELIM_CAPTURE);
@@ -26,6 +27,9 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
         ?>
     </<?php echo $h; ?>>
     <div class="wedding-projects-hero-bottom">
+        <?php if ($page_h1) : $h1 = wow_heading_tag(); ?>
+        <<?php echo $h1; ?> class="wedding-projects-hero-h1"><?php echo esc_html($page_h1); ?></<?php echo $h1; ?>>
+        <?php endif; ?>
         <div class="wedding-projects-hero-subtitle">
             <?php echo esc_html($subtitle); ?>
         </div>
