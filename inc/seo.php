@@ -295,3 +295,39 @@ function wow_front_card_link( $link, $title, $index ) {
 	}
 	return wow_card_link( $link, $title );
 }
+
+/* ---------- old / broken addresses ---------- */
+
+/**
+ * 301 for addresses of the previous site structure that crawlers still
+ * request, and for client-side artefacts like ".../null". Runs before the
+ * theme's empty-page handling; anything left over is a real 404.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! is_404() ) return;
+	$path = '/' . trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ) . '/';
+	$home = untrailingslashit( get_option( 'home' ) );
+
+	$map = [
+		'/services/artists-booking-for-events/'             => '/artists-booking/',
+		'/services/project/wedding-in-italy/'               => '/wedding/italy/',
+		'/services/project/birthday-celebration-in-vienna/' => '/birthday-party/austria/vienna/',
+		'/services/project/corporate-in-warsaw/'            => '/corporate-events/',
+		'/golden-5-projects/'                               => '/wedding-projects/',
+		'/golden5-by-yulia-shkuropat/'                      => '/',
+		'/about-golden-5-event/'                            => '/',
+		'/golden-5-event-provide/'                          => '/',
+		'/contact/'                                         => '/',
+		'/contact-us/'                                      => '/',
+	];
+	$target = $map[ $path ] ?? '';
+
+	// "/some/page/null" (a script appended "null" to the current URL)
+	if ( ! $target && preg_match( '#^(.*/)null/$#', $path, $m ) && $m[1] !== $path ) {
+		$target = $m[1];
+	}
+	if ( $target ) {
+		wp_safe_redirect( $home . $target, 301 );
+		exit;
+	}
+}, 1 );

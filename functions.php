@@ -911,8 +911,11 @@ add_action('template_redirect', function () {
 
     $should_redirect = false;
 
+    // Missing URLs answer 404 with a helpful page (404.php): redirecting them
+    // to the home page made every typo / removed URL a "soft 404" for Google.
+    // Known old addresses are 301-mapped in inc/seo.php before this runs.
     if (is_404()) {
-        $should_redirect = true;
+        return;
     } elseif (is_singular()) {
         $post = get_queried_object();
         if ($post instanceof WP_Post) {
