@@ -7,7 +7,7 @@ $hero_video = wow_field('hero_video');
 <section class="hero" id="hero">
     <div class="hero-content">
         <span class="hero-subtitle"><?php echo esc_html($hero_subtitle_top); ?></span>
-        <h1 class="hero-title"><?php echo esc_html($hero_title); ?></h1>
+        <?php $h = wow_heading_tag(); ?><<?php echo $h; ?> class="hero-title"><?php echo esc_html($hero_title); ?></<?php echo $h; ?>>
         <span class="hero-subtitle"><?php echo esc_html($hero_subtitle_bottom); ?></span>
     </div>
     <div class="hero-video">

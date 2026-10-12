@@ -66,7 +66,7 @@ $slug_label = static function ($slug): string {
     </section>
 
     <div class="wedding-project-single-info">
-        <h1 class="wedding-project-single-title"><?php echo esc_html($hero_title ?: get_the_title()); ?></h1>
+        <?php $h = wow_heading_tag(); ?><<?php echo $h; ?> class="wedding-project-single-title"><?php echo esc_html($hero_title ?: get_the_title()); ?></<?php echo $h; ?>>
 
         <?php if ($hero_desc) : ?>
         <div class="wedding-project-single-desc">
