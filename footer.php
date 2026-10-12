@@ -32,7 +32,7 @@
                 <a href="mailto:<?php echo esc_attr($footer_email); ?>" class="footer-link"><?php echo esc_html($footer_email); ?></a>
             </div>
             <div class="footer-contact">
-                <a href="/faq" class="footer-label"><?php pll_e('FAQ'); ?></a>
+                <a href="<?php echo esc_url(home_url('/faq-weddings/')); ?>" class="footer-label"><?php pll_e('FAQ'); ?></a>
             </div>
         </div>
     </div>

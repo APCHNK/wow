@@ -320,6 +320,7 @@ add_action( 'template_redirect', function () {
 		'/golden-5-event-provide/'                          => '/',
 		'/contact/'                                         => '/',
 		'/contact-us/'                                      => '/',
+		'/faq/'                                             => '/faq-weddings/',
 	];
 	$target = $map[ $path ] ?? '';
 

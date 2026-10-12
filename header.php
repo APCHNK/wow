@@ -187,7 +187,7 @@
                 <a href="mailto:<?php echo esc_attr($header_email); ?>" class="contact-value"><?php echo esc_html($header_email); ?></a>
             </div>
             <div class="contact-item">
-                <a href="/faq" class="contact-label"><?php pll_e('FAQ'); ?></a>
+                <a href="<?php echo esc_url(home_url('/faq-weddings/')); ?>" class="contact-label"><?php pll_e('FAQ'); ?></a>
             </div>
         </div>
         <div class="nav-social">
