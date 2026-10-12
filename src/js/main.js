@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Hide loader when page is ready
     const loader = document.getElementById('site-loader');
-    // ...but never longer than 0.7 s: waiting for every image ("load") kept
+    // ...but never longer than 0.3 s: waiting for every image ("load") kept
     // the whole page hidden for seconds and delayed LCP accordingly
     if (loader) {
         let done = false;
@@ -59,6 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => loader.remove(), 600);
         };
         window.addEventListener('load', hideLoader);
-        setTimeout(hideLoader, 700);
+        setTimeout(hideLoader, 300);
     }
 });
