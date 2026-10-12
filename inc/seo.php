@@ -144,10 +144,28 @@ function wow_title_tokens( $s ) {
 function wow_same_word( $a, $b ) {
 	if ( $a === $b ) return true;
 	$min = min( mb_strlen( $a ), mb_strlen( $b ) );
-	if ( $min < 4 ) return false;
+	if ( $min < 3 ) return false;
 	$common = 0;
 	while ( $common < $min && mb_substr( $a, $common, 1 ) === mb_substr( $b, $common, 1 ) ) $common++;
-	return $common >= max( 3, $min - 2 );
+	if ( $common === $min && abs( mb_strlen( $a ) - mb_strlen( $b ) ) <= 2 ) return true; // Рим / Риме, not Бат / Батуми
+	if ( $min >= 4 && $common >= max( 3, $min - 2 ) ) return true; // Вена / Вене, Австрия / Австрии
+	return $min >= 5 && wow_edit_distance_1( $a, $b );          // Мицва / Митцва
+}
+
+/** True when two words differ by one inserted, deleted or replaced letter. */
+function wow_edit_distance_1( $a, $b ) {
+	$a = preg_split( '//u', $a, -1, PREG_SPLIT_NO_EMPTY );
+	$b = preg_split( '//u', $b, -1, PREG_SPLIT_NO_EMPTY );
+	if ( abs( count( $a ) - count( $b ) ) > 1 ) return false;
+	if ( count( $a ) > count( $b ) ) [ $a, $b ] = [ $b, $a ];
+	$i = $j = $diff = 0;
+	while ( $i < count( $a ) && $j < count( $b ) ) {
+		if ( $a[ $i ] === $b[ $j ] ) { $i++; $j++; continue; }
+		if ( ++$diff > 1 ) return false;
+		if ( count( $a ) === count( $b ) ) $i++;
+		$j++;
+	}
+	return $diff + ( count( $b ) - $j ) + ( count( $a ) - $i ) <= 1;
 }
 
 /** Pages a card in the current context may link to: [ id => title ]. */
@@ -191,14 +209,36 @@ function wow_card_link( $link, $title, $country = '' ) {
 		$urls = [];
 		foreach ( array_keys( $candidates ) as $id ) $urls[ untrailingslashit( (string) get_permalink( $id ) ) ] = $id;
 	}
-	if ( isset( $urls[ untrailingslashit( $link ) ] ) ) return $link;
+	$stored_in_section = isset( $urls[ untrailingslashit( $link ) ] );
 
 	$card = wow_title_tokens( $title . ' ' . $country );
 	if ( ! $card ) return '';
+
+	// Words every page of the section shares ("Corporate Events", "Свадьба")
+	// say nothing about which page a card means: compare only the rest —
+	// the place (country / city), in whatever language the card mixes in.
+	static $distinct = null, $common = [], $section = [];
+	if ( null === $distinct ) {
+		$distinct = [];
+		$all      = array_map( 'wow_title_tokens', $candidates );
+		$df       = [];
+		foreach ( $all as $tokens ) foreach ( array_unique( $tokens ) as $w ) $df[ $w ] = ( $df[ $w ] ?? 0 ) + 1;
+		$section  = is_singular( 'project_catalog' ) ? wow_title_tokens( get_the_title( get_queried_object_id() ) ) : [];
+		foreach ( $df as $w => $n ) if ( count( $all ) > 2 && $n > count( $all ) * 0.4 ) $common[] = $w;
+		foreach ( $all as $id => $tokens ) {
+			$keep = [];
+			foreach ( $tokens as $w ) {
+				if ( count( $all ) > 2 && ( $df[ $w ] ?? 0 ) > count( $all ) * 0.4 ) continue;
+				foreach ( $section as $sw ) if ( wow_same_word( $w, $sw ) ) continue 2;
+				$keep[] = $w;
+			}
+			$distinct[ $id ] = $keep ?: $tokens;
+		}
+	}
+
 	$best = 0; $best_n = 0;
-	foreach ( $candidates as $id => $ctitle ) {
-		$ct = wow_title_tokens( $ctitle );
-		if ( ! $ct || count( $ct ) <= $best_n ) continue;
+	foreach ( $distinct as $id => $ct ) {
+		if ( count( $ct ) <= $best_n ) continue;
 		foreach ( $ct as $w ) {
 			$hit = false;
 			foreach ( $card as $cw ) if ( wow_same_word( $w, $cw ) ) { $hit = true; break; }
@@ -206,7 +246,19 @@ function wow_card_link( $link, $title, $country = '' ) {
 		}
 		$best = $id; $best_n = count( $ct );
 	}
-	return $best ? get_permalink( $best ) : '';
+	if ( $best ) return get_permalink( $best );
+
+	// No page of this section matches. A stored in-section link is kept only
+	// when the card names no place of its own (nothing beyond the section's
+	// shared words); a card for a place without a page gets no button.
+	if ( $stored_in_section ) {
+		$own = array_filter( $card, function ( $w ) use ( $common, $section ) {
+			foreach ( array_merge( $common, $section ) as $x ) if ( wow_same_word( $w, $x ) ) return false;
+			return true;
+		} );
+		if ( ! $own ) return $link;
+	}
+	return '';
 }
 
 /**
