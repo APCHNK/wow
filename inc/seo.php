@@ -371,3 +371,93 @@ add_action( 'save_post', function ( $post_id, $post ) {
 		'body'     => wp_json_encode( [ 'host' => $host, 'key' => $key, 'keyLocation' => home_url( "/{$key}.txt" ), 'urlList' => $urls ] ),
 	] );
 }, 20, 2 );
+
+/* ---------- audit follow-ups (independent review, 2026-10-12) ---------- */
+
+/** Language home URL (/ for EN, /ru/ for RU) — never the RU front page slug. */
+function wow_lang_home( $lang = '' ) {
+	$lang = $lang ?: ( function_exists( 'pll_current_language' ) ? pll_current_language() : '' );
+	$root = untrailingslashit( get_option( 'home' ) ) . '/';
+	return ( $lang && function_exists( 'pll_default_language' ) && $lang !== pll_default_language() ) ? $root . $lang . '/' : $root;
+}
+
+// Breadcrumb "Home" points at the language home (was /ru/golden-5-event/, a 301).
+add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+	if ( $links && isset( $links[0]['url'] ) ) $links[0]['url'] = wow_lang_home();
+	return $links;
+}, 20 );
+
+// One Organization (and one WebSite) entity for both languages.
+add_filter( 'wpseo_schema_graph', function ( $graph ) {
+	if ( ! is_array( $graph ) ) return $graph;
+	$root = untrailingslashit( get_option( 'home' ) );
+	array_walk_recursive( $graph, function ( &$v, $k ) use ( $root ) {
+		if ( '@id' !== $k || ! is_string( $v ) ) return;
+		$v = preg_replace( '#^' . preg_quote( $root, '#' ) . '/[a-z]{2}/\#(organization|website|/schema/logo/image/)$#', $root . '/#$1', $v );
+	} );
+	return $graph;
+}, 30 );
+
+// RU projects archive title ("Архив Projects").
+add_filter( 'wpseo_title', function ( $title ) {
+	if ( is_post_type_archive( 'wedding_project' ) ) {
+		return ( function_exists( 'pll_current_language' ) && pll_current_language() === 'ru' ) ? 'Все проекты | Golden5Event' : 'All Projects | Golden5Event';
+	}
+	return $title;
+} );
+
+// /{lang}/<another language's front page slug>/ (e.g. /ru/home/) -> /{lang}/
+add_action( 'template_redirect', function () {
+	if ( ! function_exists( 'pll_languages_list' ) || ! is_page() ) return;
+	$path = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH );
+	if ( ! preg_match( '#^/([a-z]{2})/#', $path, $m ) || ! in_array( $m[1], pll_languages_list(), true ) || $m[1] === pll_default_language() ) return;
+	$tr = array_map( 'intval', (array) pll_get_post_translations( (int) get_option( 'page_on_front' ) ) );
+	if ( in_array( (int) get_queried_object_id(), $tr, true ) && trailingslashit( $path ) !== '/' . $m[1] . '/' ) {
+		wp_safe_redirect( wow_lang_home( $m[1] ), 301 );
+		exit;
+	}
+}, 3 );
+
+/**
+ * Missing addresses: no WordPress slug guessing (it sent /birthday-party/italy/rome/
+ * to the wedding page). Instead: pages moved by the audit (option wow_moved_urls,
+ * old path => new path), then a near-miss slug under the same parent path
+ * (salzburg -> salsburg, tallinn -> tallin); everything else is a real 404.
+ */
+add_filter( 'do_redirect_guess_404_permalink', '__return_false' );
+add_action( 'template_redirect', function () {
+	if ( ! is_404() ) return;
+	$path  = '/' . trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ) . '/';
+	$moved = (array) get_option( 'wow_moved_urls', [] );
+	if ( isset( $moved[ $path ] ) ) { wp_safe_redirect( home_url( $moved[ $path ] ), 301 ); exit; }
+	if ( ! preg_match( '#^(/.+/)([^/]+)/$#', $path, $m ) ) return;
+	[ , $parent, $slug ] = $m;
+	$best = ''; $best_d = 3;
+	foreach ( get_posts( [ 'post_type' => [ 'project_catalog', 'wedding_project' ], 'post_status' => 'publish', 'numberposts' => -1, 'lang' => '' ] ) as $p ) {
+		$pp = (string) wp_parse_url( get_permalink( $p ), PHP_URL_PATH );
+		if ( strpos( $pp, $parent ) !== 0 || substr_count( $pp, '/' ) !== substr_count( $path, '/' ) ) continue;
+		$d = levenshtein( $slug, $p->post_name );
+		if ( $d < $best_d ) { $best_d = $d; $best = $pp; }
+	}
+	if ( $best ) { wp_safe_redirect( home_url( $best ), 301 ); exit; }
+}, 2 );
+
+/**
+ * Hero / gallery image alt on a place page: media items are reused across
+ * pages, so an alt may name another place ("Wedding in Porto" on the
+ * Saint-Tropez page). Such alts are replaced by the page title.
+ */
+function wow_place_alt( $alt ) {
+	static $place = null, $title = '';
+	if ( null === $place ) {
+		$place = '';
+		$title = html_entity_decode( get_post_field( 'post_title', get_queried_object_id() ), ENT_QUOTES, 'UTF-8' );
+		if ( preg_match( '/\s(?:in|at|в|во|на|у)\s+(.+)$/u', $title, $m ) ) $place = mb_strtolower( trim( $m[1] ) );
+	}
+	$alt = (string) $alt;
+	if ( ! $place || ! preg_match( '/\b(?:in|в|во|на)\s+(\p{Lu}[\p{L}\-]+(?:[ -]\p{Lu}[\p{L}\-]+)?)/u', $alt, $m ) ) return $alt;
+	$named = mb_strtolower( $m[1] );
+	$stem  = fn( $s ) => mb_substr( $s, 0, max( 4, mb_strlen( $s ) - 2 ) );
+	if ( strpos( $place, $stem( $named ) ) !== false || strpos( $named, $stem( $place ) ) !== false ) return $alt;
+	return $title . ' — Golden5Event';
+}
