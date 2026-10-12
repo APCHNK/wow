@@ -331,3 +331,12 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 }, 1 );
+
+/* ---------- /wedding-projects/ archive description ---------- */
+
+add_filter( 'wpseo_metadesc', function ( $desc ) {
+	if ( $desc || ! is_post_type_archive( 'wedding_project' ) ) return $desc;
+	return ( function_exists( 'pll_current_language' ) && pll_current_language() === 'ru' )
+		? 'Все проекты Golden5Event: свадьбы, частные вечеринки, корпоративные мероприятия, дни рождения и Бар и Бат Митцвы в странах Европы.'
+		: 'All Golden5Event projects: weddings, private parties, corporate events, birthdays and Bar & Bat Mitzvahs across Europe.';
+} );

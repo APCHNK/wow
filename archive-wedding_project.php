@@ -17,7 +17,8 @@ get_header();
     $fallback_image = get_template_directory_uri() . '/assets/images/wp.jpg';
     ?>
     <section class="wedding-projects-hero">
-        <div class="wedding-projects-hero-title">
+        <?php $h = wow_heading_tag(); ?>
+        <<?php echo $h; ?> class="wedding-projects-hero-title">
             <?php
             $parts = preg_split('/(\[wow_diamond\])/', $fallback_title, -1, PREG_SPLIT_DELIM_CAPTURE);
             foreach ($parts as $part) {
@@ -25,7 +26,7 @@ get_header();
                 elseif (trim($part) !== '') echo '<span>' . esc_html(trim($part)) . '</span>';
             }
             ?>
-        </div>
+        </<?php echo $h; ?>>
         <div class="wedding-projects-hero-subtitle"><?php echo esc_html($fallback_subtitle); ?></div>
         <div class="wedding-projects-hero-img"><img src="<?php echo esc_url($fallback_image); ?>" alt="<?php echo esc_attr(wow_alt(str_replace('[wow_diamond]', '', $fallback_title), pll__('Wedding projects'))); ?>"></div>
     </section>

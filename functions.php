@@ -13,6 +13,7 @@ require_once get_template_directory() . '/inc/polylang-translate.php';
 require_once get_template_directory() . '/inc/normalize-terms.php';
 require_once get_template_directory() . '/inc/convert-heic.php';
 require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/responsive-images.php';
 
 // Allow SVG uploads
 function wow_allow_svg($mimes) {
@@ -32,11 +33,42 @@ function wow_enqueue_assets() {
 }
 add_action('wp_enqueue_scripts', 'wow_enqueue_assets');
 
-// Add Mux Player as module script
+// Mux Player (≈320 KB of JS + several MB of video) is loaded only on pages
+// that have a player, only after the page has loaded and only when a player
+// comes near the viewport; until then the video's poster frame is shown.
+// Phones get at most 720p.
 function wow_add_mux_player() {
-    echo '<script type="module" src="https://cdn.jsdelivr.net/npm/@mux/mux-player@3/dist/mux-player.mjs"></script>' . "\n";
+    ?>
+<script>
+(function () {
+    var players = document.querySelectorAll('mux-player[data-lazy]');
+    if (!players.length) return;
+    var loaded = false, watching = false;
+    function load() {
+        if (loaded) return;
+        loaded = true;
+        if (window.innerWidth < 768) players.forEach(function (p) { p.removeAttribute('min-resolution'); p.setAttribute('max-resolution', '720p'); });
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = 'https://cdn.jsdelivr.net/npm/@mux/mux-player@3/dist/mux-player.mjs';
+        document.head.appendChild(s);
+    }
+    function watch() {
+        if (watching) return;
+        watching = true;
+        if (!('IntersectionObserver' in window)) return load();
+        var io = new IntersectionObserver(function (entries) {
+            if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+        }, { rootMargin: '300px' });
+        players.forEach(function (p) { io.observe(p); });
+    }
+    if (document.readyState === 'complete') watch(); else window.addEventListener('load', watch);
+    setTimeout(watch, 2500);
+})();
+</script>
+    <?php
 }
-add_action('wp_head', 'wow_add_mux_player');
+add_action('wp_footer', 'wow_add_mux_player', 99);
 
 // Theme setup
 function wow_setup() {

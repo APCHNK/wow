@@ -205,3 +205,8 @@ html[lang="ru-RU"] .hero-title {
         padding: 0 16px;
     }
 }
+
+// Mux players render their poster frame until the player script is loaded
+mux-player:not(:defined) { display: block; position: relative; overflow: hidden; }
+mux-player .mux-poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+mux-player:defined .mux-poster { display: none; }
