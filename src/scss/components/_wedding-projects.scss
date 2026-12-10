@@ -281,7 +281,7 @@
 }
 
 .wedding-projects-quote-text {
-    max-width: 960px;
+    max-width: 1152px;
     margin: 0;
     color: #000;
     font-family: var(--font-display);
@@ -290,6 +290,11 @@
     font-style: italic;
     line-height: 1.35;
     text-align: center;
+
+    &--long {
+        font-size: clamp(16px, 1.5vw, 22px);
+        line-height: 1.5;
+    }
 }
 
 .wedding-projects-quote-mark {

@@ -60,8 +60,13 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
     // Lead line sits below the banner, between the hero and the breadcrumbs, as a quote
     // (the same curly quotes in every language, per the client).
     ?>
+<?php
+    // Some pages carry a full sentence here instead of a short lead line: a
+    // smaller size keeps those to a few wide lines instead of a tall narrow block.
+    $quote_long = mb_strlen(trim((string) $subtitle)) > 90;
+    ?>
 <div class="wedding-projects-quote">
-    <p class="wedding-projects-quote-text">
+    <p class="wedding-projects-quote-text<?php echo $quote_long ? ' wedding-projects-quote-text--long' : ''; ?>">
         <span class="wedding-projects-quote-mark" aria-hidden="true">“</span><?php echo esc_html(trim($subtitle)); ?><span class="wedding-projects-quote-mark" aria-hidden="true">”</span>
     </p>
 </div>
