@@ -361,6 +361,28 @@ function wow_register_flexible_content_groups() {
         'position' => 'normal',
         'style' => 'default',
     ]);
+
+    // Text + image block shown on every catalog page right before the FAQ
+    // (template-parts/sections/block-catalog_text_image.php). Not a flexible
+    // layout on purpose: it exists on all catalog pages without being added
+    // by hand, and stays hidden while its title and description are empty.
+    acf_add_local_field_group([
+        'key' => 'group_catalog_text_image',
+        'title' => 'Text + Image (before FAQ)',
+        'fields' => [
+            ['key' => 'field_catalog_text_image_title', 'label' => 'Title', 'name' => 'text_image_title', 'type' => 'text'],
+            ['key' => 'field_catalog_text_image_desc', 'label' => 'Description', 'name' => 'text_image_desc', 'type' => 'textarea', 'rows' => 6, 'new_lines' => 'wpautop'],
+            ['key' => 'field_catalog_text_image_image', 'label' => 'Image', 'name' => 'text_image_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'instructions' => 'Shown on the right of the text.'],
+        ],
+        'location' => [
+            [
+                ['param' => 'post_type', 'operator' => '==', 'value' => 'project_catalog'],
+            ],
+        ],
+        'menu_order' => 3,
+        'position' => 'normal',
+        'style' => 'default',
+    ]);
 }
 add_action('acf/init', 'wow_register_flexible_content_groups');
 

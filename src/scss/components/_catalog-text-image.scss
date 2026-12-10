@@ -1,0 +1,93 @@
+// Catalog page text + image block (before the FAQ): text left, photo right,
+// sized like a catalog card (.project) but mirrored.
+.catalog-text-image {
+    display: flex;
+    align-items: center;
+    gap: 120px;
+    padding: 60px 144px;
+
+    @media screen and (max-width: 1024px) {
+        gap: 40px;
+        padding: 40px 80px;
+    }
+    @media screen and (max-width: 768px) {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 20px;
+        padding: 30px 20px;
+    }
+    @media screen and (max-width: 480px) {
+        gap: 12px;
+        padding: 20px 12px;
+    }
+}
+
+.catalog-text-image-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
+    min-width: 0;
+
+    @media screen and (max-width: 1024px) {
+        gap: 16px;
+    }
+    @media screen and (max-width: 768px) {
+        gap: 12px;
+    }
+}
+
+.catalog-text-image-title {
+    color: #000;
+    font-family: "Noto Sans";
+    font-size: clamp(28px, 5.4vw, 103px);
+    font-weight: 500;
+    line-height: 97.087%;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.catalog-text-image-desc {
+    color: #000;
+    opacity: 0.8;
+    font-family: "Noto Sans";
+    font-size: clamp(14px, 0.94vw, 18px);
+    font-weight: 500;
+    line-height: 1.6;
+    font-stretch: condensed;
+
+    p + p {
+        margin-top: 1em;
+    }
+    a {
+        color: inherit;
+        text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+        font-weight: 400;
+    }
+}
+
+.catalog-text-image-img {
+    width: 50%;
+    max-width: 530px;
+    flex-shrink: 0;
+    aspect-ratio: 516 / 657;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media screen and (max-width: 768px) {
+        width: 100%;
+        max-width: none;
+        aspect-ratio: auto;
+
+        img {
+            height: auto;
+            aspect-ratio: 4 / 3;
+        }
+    }
+}
