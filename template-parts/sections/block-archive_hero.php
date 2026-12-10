@@ -30,9 +30,6 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
         <?php if ($page_h1) : $h1 = wow_heading_tag(); ?>
         <<?php echo $h1; ?> class="wedding-projects-hero-h1"><?php echo esc_html($page_h1); ?></<?php echo $h1; ?>>
         <?php endif; ?>
-        <div class="wedding-projects-hero-subtitle">
-            <?php echo esc_html($subtitle); ?>
-        </div>
             <a href="https://wa.me/34658574201" class="footer-btn wedding-projects-hero-btn">
                 <span class="footer-btn-icon">
                     <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -54,3 +51,13 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
         <img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr($hero_alt); ?>">
     </div>
 </section>
+<?php if (trim((string) $subtitle) !== '') :
+    // Lead line sits below the banner, between the hero and the breadcrumbs, as a quote.
+    $is_ru = function_exists('pll_current_language') && pll_current_language() === 'ru';
+    ?>
+<div class="wedding-projects-quote">
+    <p class="wedding-projects-quote-text">
+        <span class="wedding-projects-quote-mark" aria-hidden="true"><?php echo $is_ru ? '«' : '“'; ?></span><?php echo esc_html(trim($subtitle)); ?><span class="wedding-projects-quote-mark" aria-hidden="true"><?php echo $is_ru ? '»' : '”'; ?></span>
+    </p>
+</div>
+<?php endif; ?>

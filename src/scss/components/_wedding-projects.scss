@@ -262,3 +262,42 @@
 .not-found-inner p { font-size: 18px; margin-bottom: 24px; }
 .not-found-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin-bottom: 32px; }
 .not-found-links a, .not-found-home { color: #000; text-decoration: underline; }
+
+// Lead line under the archive hero, shown as a quote between the banner and the breadcrumbs.
+.wedding-projects-quote {
+    padding: 56px 144px 0;
+    display: flex;
+    justify-content: center;
+
+    @media screen and (max-width: 1024px) {
+        padding: 40px 80px 0;
+    }
+    @media screen and (max-width: 768px) {
+        padding: 32px 20px 0;
+    }
+    @media screen and (max-width: 480px) {
+        padding: 24px 12px 0;
+    }
+}
+
+.wedding-projects-quote-text {
+    max-width: 960px;
+    margin: 0;
+    color: #000;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.4vw, 32px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.wedding-projects-quote-mark {
+    color: #D090FF;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: normal;
+    font-size: 1.9em;
+    line-height: 0;
+    vertical-align: -0.32em;
+    margin: 0 0.12em;
+}
