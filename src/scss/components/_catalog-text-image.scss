@@ -1,59 +1,76 @@
 // Catalog page text + image block (before the FAQ): title across the top,
-// then text on the left and the photo on the right, top-aligned.
+// then text + WhatsApp button on the left and the photo on the right,
+// top-aligned.
 .catalog-text-image {
     display: flex;
     flex-direction: column;
-    gap: 40px;
-    padding: 60px 144px;
+    gap: 48px;
+    padding: 40px 144px 80px;
 
     @media screen and (max-width: 1024px) {
-        gap: 24px;
-        padding: 40px 80px;
+        gap: 32px;
+        padding: 32px 80px 56px;
     }
     @media screen and (max-width: 768px) {
-        gap: 16px;
-        padding: 30px 20px;
+        gap: 20px;
+        padding: 40px 20px;
     }
     @media screen and (max-width: 480px) {
-        gap: 12px;
-        padding: 20px 12px;
+        gap: 16px;
+        padding: 32px 12px;
     }
 }
 
 .catalog-text-image-title {
+    max-width: 1100px;
     color: #000;
     font-family: "Noto Sans";
-    font-size: clamp(28px, 5.4vw, 103px);
+    font-size: clamp(30px, 4.4vw, 84px);
     font-weight: 500;
-    line-height: 97.087%;
+    line-height: 0.95;
     font-variant: all-small-caps;
     font-stretch: condensed;
 }
 
 .catalog-text-image-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 120px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 80px;
 
     @media screen and (max-width: 1024px) {
         gap: 40px;
     }
     @media screen and (max-width: 768px) {
+        display: flex;
         flex-direction: column-reverse;
-        align-items: stretch;
-        gap: 16px;
+        gap: 20px;
+    }
+}
+
+.catalog-text-image--no-image .catalog-text-image-row {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 900px;
+}
+
+.catalog-text-image-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+
+    @media screen and (max-width: 768px) {
+        gap: 20px;
     }
 }
 
 .catalog-text-image-desc {
-    flex: 1;
-    min-width: 0;
     color: #000;
-    opacity: 0.8;
+    opacity: 0.85;
     font-family: "Noto Sans";
-    font-size: clamp(14px, 0.94vw, 18px);
+    font-size: clamp(15px, 1.15vw, 19px);
     font-weight: 500;
-    line-height: 1.6;
+    line-height: 1.65;
     font-stretch: condensed;
 
     p + p {
@@ -68,24 +85,28 @@
     }
 }
 
+.catalog-text-image-btn {
+    @media screen and (max-width: 480px) {
+        padding: 3px 20px 3px 5px;
+        gap: 8px;
+
+        .footer-btn-icon,
+        .footer-btn-icon svg {
+            width: 36px;
+            height: 36px;
+        }
+    }
+}
+
 .catalog-text-image-img {
-    width: 50%;
-    max-width: 530px;
-    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 10px;
 
     img {
         display: block;
         width: 100%;
         height: auto;
-        aspect-ratio: 516 / 657;
+        aspect-ratio: 4 / 3;
         object-fit: cover;
-    }
-    @media screen and (max-width: 768px) {
-        width: 100%;
-        max-width: none;
-
-        img {
-            aspect-ratio: 4 / 3;
-        }
     }
 }
