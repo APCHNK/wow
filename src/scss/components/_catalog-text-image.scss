@@ -72,8 +72,38 @@
     line-height: 1.65;
     font-stretch: condensed;
 
-    p + p {
-        margin-top: 1em;
+    p,
+    ul,
+    ol {
+        margin: 0 0 1em;
+    }
+    > :last-child {
+        margin-bottom: 0;
+    }
+    h2,
+    h3,
+    h4 {
+        margin: 1.4em 0 0.35em;
+        color: #000;
+        font-size: 1.2em;
+        font-weight: 700;
+        line-height: 1.3;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+    strong,
+    b {
+        color: #000;
+        font-weight: 700;
+    }
+    ul,
+    ol {
+        padding-left: 1.2em;
+    }
+    li + li {
+        margin-top: 0.3em;
     }
     a {
         color: inherit;
@@ -87,6 +117,12 @@
 .catalog-text-image-img {
     overflow: hidden;
     border-radius: 10px;
+
+    // long texts: the photo stays in view while the text scrolls past it
+    @media screen and (min-width: 769px) {
+        position: sticky;
+        top: 120px;
+    }
 
     img {
         display: block;

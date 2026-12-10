@@ -226,7 +226,7 @@ function wow_fc_common_layouts($prefix) {
             'display' => 'block',
             'sub_fields' => [
                 ['key' => 'field_' . $p . '_text_image_title', 'label' => 'Title', 'name' => 'text_image_title', 'type' => 'text'],
-                ['key' => 'field_' . $p . '_text_image_desc', 'label' => 'Description', 'name' => 'text_image_desc', 'type' => 'textarea', 'rows' => 6, 'new_lines' => 'wpautop'],
+                ['key' => 'field_' . $p . '_text_image_desc', 'label' => 'Description', 'name' => 'text_image_desc', 'type' => 'wysiwyg', 'tabs' => 'all', 'toolbar' => 'full', 'media_upload' => 0, 'instructions' => 'Use Heading 3 for subheadings and Bold for lead-in phrases.'],
                 ['key' => 'field_' . $p . '_text_image_image', 'label' => 'Image', 'name' => 'text_image_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'instructions' => 'Shown on the right of the text.'],
             ],
         ],
