@@ -115,18 +115,25 @@
 }
 
 .catalog-text-image-img {
-
-    // long texts: the photo stays in view while the text scrolls past it
-    @media screen and (min-width: 769px) {
-        position: sticky;
-        top: 120px;
-    }
-
+    // the photo keeps its own proportions (no cropping)
     img {
         display: block;
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
+    }
+
+    // desktop: the photo stays in view while a long text scrolls past it,
+    // so it is never taller than the screen (a tall photo gets narrower)
+    @media screen and (min-width: 769px) {
+        position: sticky;
+        top: 120px;
+        display: flex;
+        justify-content: flex-end;
+
+        img {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100vh - 160px);
+        }
     }
 }
