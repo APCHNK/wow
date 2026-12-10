@@ -31,36 +31,52 @@
     font-stretch: condensed;
 }
 
+// Desktop: lead + rest of the text in the left column, photo on the right
+// spanning both. Phone: lead paragraph next to the photo, the rest of the
+// text full width below them.
 .catalog-text-image-row {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "lead img"
+        "rest img";
     align-items: start;
-    gap: 80px;
+    column-gap: 80px;
 
     @media screen and (max-width: 1024px) {
-        gap: 40px;
+        column-gap: 40px;
     }
     @media screen and (max-width: 768px) {
-        display: flex;
-        flex-direction: column-reverse;
-        gap: 20px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+        grid-template-rows: auto auto;
+        grid-template-areas:
+            "lead img"
+            "rest rest";
+        column-gap: 16px;
+        row-gap: 16px;
+    }
+}
+
+.catalog-text-image-lead {
+    grid-area: lead;
+}
+
+.catalog-text-image-rest {
+    grid-area: rest;
+    padding-top: 1.4em;
+
+    @media screen and (max-width: 768px) {
+        padding-top: 0;
     }
 }
 
 .catalog-text-image--no-image .catalog-text-image-row {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "lead"
+        "rest";
     max-width: 900px;
-}
-
-.catalog-text-image-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 32px;
-
-    @media screen and (max-width: 768px) {
-        gap: 20px;
-    }
 }
 
 .catalog-text-image-desc {
@@ -115,6 +131,8 @@
 }
 
 .catalog-text-image-img {
+    grid-area: img;
+
     // the photo keeps its own proportions (no cropping)
     img {
         display: block;
