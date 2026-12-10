@@ -1,6 +1,5 @@
 // Catalog page text + image block (before the FAQ): title across the top,
-// then text + WhatsApp button on the left and the photo on the right,
-// top-aligned.
+// then text on the left and the photo on the right, top-aligned.
 .catalog-text-image {
     display: flex;
     flex-direction: column;
@@ -82,19 +81,6 @@
     }
     @media (max-width: 768px) {
         font-weight: 400;
-    }
-}
-
-.catalog-text-image-btn {
-    @media screen and (max-width: 480px) {
-        padding: 3px 20px 3px 5px;
-        gap: 8px;
-
-        .footer-btn-icon,
-        .footer-btn-icon svg {
-            width: 36px;
-            height: 36px;
-        }
     }
 }
 
