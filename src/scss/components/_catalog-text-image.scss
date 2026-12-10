@@ -1,39 +1,22 @@
-// Catalog page text + image block (before the FAQ): text left, photo right,
-// sized like a catalog card (.project) but mirrored.
+// Catalog page text + image block (before the FAQ): title across the top,
+// then text on the left and the photo on the right, top-aligned.
 .catalog-text-image {
     display: flex;
-    align-items: center;
-    gap: 120px;
+    flex-direction: column;
+    gap: 40px;
     padding: 60px 144px;
 
     @media screen and (max-width: 1024px) {
-        gap: 40px;
+        gap: 24px;
         padding: 40px 80px;
     }
     @media screen and (max-width: 768px) {
-        flex-direction: column-reverse;
-        align-items: stretch;
-        gap: 20px;
+        gap: 16px;
         padding: 30px 20px;
     }
     @media screen and (max-width: 480px) {
         gap: 12px;
         padding: 20px 12px;
-    }
-}
-
-.catalog-text-image-info {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    flex: 1;
-    min-width: 0;
-
-    @media screen and (max-width: 1024px) {
-        gap: 16px;
-    }
-    @media screen and (max-width: 768px) {
-        gap: 12px;
     }
 }
 
@@ -47,7 +30,24 @@
     font-stretch: condensed;
 }
 
+.catalog-text-image-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 120px;
+
+    @media screen and (max-width: 1024px) {
+        gap: 40px;
+    }
+    @media screen and (max-width: 768px) {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 16px;
+    }
+}
+
 .catalog-text-image-desc {
+    flex: 1;
+    min-width: 0;
     color: #000;
     opacity: 0.8;
     font-family: "Noto Sans";
@@ -72,21 +72,19 @@
     width: 50%;
     max-width: 530px;
     flex-shrink: 0;
-    aspect-ratio: 516 / 657;
 
     img {
         display: block;
         width: 100%;
-        height: 100%;
+        height: auto;
+        aspect-ratio: 516 / 657;
         object-fit: cover;
     }
     @media screen and (max-width: 768px) {
         width: 100%;
         max-width: none;
-        aspect-ratio: auto;
 
         img {
-            height: auto;
             aspect-ratio: 4 / 3;
         }
     }
