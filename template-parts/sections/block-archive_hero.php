@@ -13,19 +13,6 @@ if (is_array($image_raw)) {
 if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
 ?>
 <section class="wedding-projects-hero">
-    <?php $h = $page_h1 ? 'div' : wow_heading_tag(); ?>
-    <<?php echo $h; ?> class="wedding-projects-hero-title">
-        <?php
-        $parts = preg_split('/(\[wow_diamond\])/', $title, -1, PREG_SPLIT_DELIM_CAPTURE);
-        foreach ($parts as $part) {
-            if ($part === '[wow_diamond]') {
-                echo do_shortcode($part);
-            } elseif (trim($part) !== '') {
-                echo '<span>' . esc_html(trim($part)) . '</span>';
-            }
-        }
-        ?>
-    </<?php echo $h; ?>>
     <div class="wedding-projects-hero-bottom">
         <?php if ($page_h1) : $h1 = wow_heading_tag(); ?>
         <<?php echo $h1; ?> class="wedding-projects-hero-h1"><?php echo esc_html($page_h1); ?></<?php echo $h1; ?>>
@@ -40,6 +27,24 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
                 <span><?php pll_e('Contact us'); ?></span>
             </a>
     </div>
+    <?php
+    // With a descriptive H1 set, the big display title is an H2. Its block comes
+    // after the H1 in the markup; the H1/button block is absolutely positioned at
+    // the bottom of the banner, so the source order does not change the layout.
+    $h = $page_h1 ? 'h2' : wow_heading_tag();
+    ?>
+    <<?php echo $h; ?> class="wedding-projects-hero-title">
+        <?php
+        $parts = preg_split('/(\[wow_diamond\])/', $title, -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $part) {
+            if ($part === '[wow_diamond]') {
+                echo do_shortcode($part);
+            } elseif (trim($part) !== '') {
+                echo '<span>' . esc_html(trim($part)) . '</span>';
+            }
+        }
+        ?>
+    </<?php echo $h; ?>>
     <div class="wedding-projects-hero-img">
         <?php
             $hero_alt = wow_alt(
