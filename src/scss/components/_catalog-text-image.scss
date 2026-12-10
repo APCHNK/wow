@@ -115,8 +115,6 @@
 }
 
 .catalog-text-image-img {
-    overflow: hidden;
-    border-radius: 10px;
 
     // long texts: the photo stays in view while the text scrolls past it
     @media screen and (min-width: 769px) {
