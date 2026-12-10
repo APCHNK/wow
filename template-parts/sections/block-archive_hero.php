@@ -57,12 +57,12 @@ if (!$image) $image = get_template_directory_uri() . '/assets/images/wp.jpg';
     </div>
 </section>
 <?php if (trim((string) $subtitle) !== '') :
-    // Lead line sits below the banner, between the hero and the breadcrumbs, as a quote.
-    $is_ru = function_exists('pll_current_language') && pll_current_language() === 'ru';
+    // Lead line sits below the banner, between the hero and the breadcrumbs, as a quote
+    // (the same curly quotes in every language, per the client).
     ?>
 <div class="wedding-projects-quote">
     <p class="wedding-projects-quote-text">
-        <span class="wedding-projects-quote-mark" aria-hidden="true"><?php echo $is_ru ? '«' : '“'; ?></span><?php echo esc_html(trim($subtitle)); ?><span class="wedding-projects-quote-mark" aria-hidden="true"><?php echo $is_ru ? '»' : '”'; ?></span>
+        <span class="wedding-projects-quote-mark" aria-hidden="true">“</span><?php echo esc_html(trim($subtitle)); ?><span class="wedding-projects-quote-mark" aria-hidden="true">”</span>
     </p>
 </div>
 <?php endif; ?>
