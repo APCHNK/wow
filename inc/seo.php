@@ -133,9 +133,15 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 
 /* ---------- card links that point to the wrong service ---------- */
 
-/** Lowercase word tokens of a title without connector words. */
+/**
+ * Lowercase word tokens of a title without connector words and without
+ * "organisation / planning" words: page titles add those ("Организация
+ * корпоративных мероприятий в Португалии") while card titles do not, and they
+ * never tell which place a card means.
+ */
 function wow_title_tokens( $s ) {
-	static $stop = [ 'in', 'the', 'and', 'of', 'for', 'at', 'on', 'a', 'an', 'to', 'by', 'with', 'в', 'во', 'на', 'и', 'для', 'по', 'с', 'со', 'к', 'из' ];
+	static $stop = [ 'in', 'the', 'and', 'of', 'for', 'at', 'on', 'a', 'an', 'to', 'by', 'with', 'в', 'во', 'на', 'и', 'для', 'по', 'с', 'со', 'к', 'из',
+		'организация', 'организации', 'организацию', 'organization', 'organisation', 'planning', 'planner', 'planners' ];
 	$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( wp_strip_all_tags( (string) $s ) ), -1, PREG_SPLIT_NO_EMPTY );
 	return array_values( array_diff( $words, $stop ) );
 }
