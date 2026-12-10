@@ -142,7 +142,10 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 function wow_title_tokens( $s ) {
 	static $stop = [ 'in', 'the', 'and', 'of', 'for', 'at', 'on', 'a', 'an', 'to', 'by', 'with', 'в', 'во', 'на', 'и', 'для', 'по', 'с', 'со', 'к', 'из',
 		'организация', 'организации', 'организацию', 'organization', 'organisation', 'planning', 'planner', 'planners' ];
-	$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( wp_strip_all_tags( (string) $s ) ), -1, PREG_SPLIT_NO_EMPTY );
+	// titles arrive HTML-escaped ("Weddings &#038; Love Stories" from get_the_title(),
+	// "&amp;" from ACF text): decode first so the entity is not read as a word
+	$plain = html_entity_decode( wp_strip_all_tags( (string) $s ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( $plain ), -1, PREG_SPLIT_NO_EMPTY );
 	return array_values( array_diff( $words, $stop ) );
 }
 
