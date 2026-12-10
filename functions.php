@@ -11,6 +11,7 @@ require_once get_template_directory() . '/inc/acf-flexible-content.php';
 require_once get_template_directory() . '/inc/polylang.php';
 require_once get_template_directory() . '/inc/polylang-translate.php';
 require_once get_template_directory() . '/inc/normalize-terms.php';
+require_once get_template_directory() . '/inc/add-text-image.php';
 require_once get_template_directory() . '/inc/convert-heic.php';
 require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/responsive-images.php';
