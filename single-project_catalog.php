@@ -27,17 +27,10 @@ while (have_posts()) : the_post();
 <main class="wedding-projects-archive">
     <?php
     $hero_done = false;
-    $text_image_done = false;
     foreach ($sections as $index => $row) :
         if (!is_array($row)) continue;
         $layout = (string) ($row['acf_fc_layout'] ?? '');
         if ($layout === '') continue;
-
-        // The text + image block goes right before the FAQ.
-        if (!$text_image_done && $layout === 'faq') {
-            $text_image_done = true;
-            get_template_part('template-parts/sections/block', 'catalog_text_image');
-        }
 
         // Expose the current row to the block via a query var so block files
         // can pull fields from $row directly if they want; have_rows is
@@ -66,9 +59,6 @@ while (have_posts()) : the_post();
             <?php
         endif;
     endforeach;
-
-    // No FAQ on this page: the text + image block closes the page content.
-    if (!$text_image_done) get_template_part('template-parts/sections/block', 'catalog_text_image');
     ?>
 </main>
 <?php
