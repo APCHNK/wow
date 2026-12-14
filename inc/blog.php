@@ -198,6 +198,26 @@ function wow_blog_excerpt($post_id, $words = 26) {
     return wp_trim_words($text, $words, '…');
 }
 
+/**
+ * Put $insert right after the first top-level paragraph of the post HTML (not
+ * one inside a quote, list, table or figure). No such paragraph: put it first.
+ */
+function wow_blog_insert_after_first_paragraph($html, $insert) {
+    $offset = 0;
+    while (($pos = stripos($html, '</p>', $offset)) !== false) {
+        $before = substr($html, 0, $pos);
+        $nested = false;
+        foreach (['blockquote', 'ul', 'ol', 'table', 'figure', 'div'] as $tag) {
+            $opened = preg_match_all('~<' . $tag . '\b~i', $before);
+            $closed = preg_match_all('~</' . $tag . '\s*>~i', $before);
+            if ($opened > $closed) { $nested = true; break; }
+        }
+        if (!$nested) return substr_replace($html, $insert, $pos + 4, 0);
+        $offset = $pos + 4;
+    }
+    return $insert . $html;
+}
+
 /* ---------- post fields: the service the article points readers to ---------- */
 
 add_action('acf/init', function () {
