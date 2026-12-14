@@ -58,10 +58,11 @@
         flex: 1 1 0;
         width: auto;
         min-width: 0;
-        // Title flows at the top, description at the bottom. Keeps them apart no
-        // matter how many lines the title takes (long RU titles wrap to 2 lines
-        // and used to overlap the description under the absolute-positioned title).
-        justify-content: space-between;
+        // Title with the description right under it, centred next to the photo
+        // (title on top / text at the bottom left a big gap between them).
+        justify-content: center;
+        gap: 40px;
+        padding-bottom: 40px;
     }
     @media screen and (max-width: 1024px) {
         padding:  40px;
@@ -134,7 +135,7 @@
     line-height: 1.6;
     font-stretch: condensed;
     opacity: 0;
-    max-width: 483px;
+    max-width: 760px;
     transform: translateY(40px);
     transition: opacity 0.8s ease, transform 0.8s ease;
 
@@ -349,7 +350,7 @@
     line-height: 1.6;
     font-stretch: condensed;
     opacity: 0;
-    max-width: 483px;
+    max-width: 760px;
     transition: opacity 0.8s ease;
 
     &.animate {
