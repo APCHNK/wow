@@ -1,0 +1,601 @@
+// Blog: list (/blog/) and single post (/blog/<slug>/).
+
+$blog-accent: #D4BBFF;
+$blog-accent-dark: #D090FF;
+
+// ---------- list ----------
+
+.blog-hero {
+    padding: 190px 144px 0;
+    text-align: center;
+
+    @media screen and (max-width: 1024px) {
+        padding: 160px 80px 0;
+    }
+    @media screen and (max-width: 768px) {
+        padding: 120px 20px 0;
+    }
+    @media screen and (max-width: 480px) {
+        padding: 100px 12px 0;
+    }
+}
+
+.blog-hero-title {
+    color: #000;
+    font-family: "Noto Sans";
+    font-size: clamp(40px, 7vw, 130px);
+    font-weight: 500;
+    line-height: 0.85;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.blog-hero-lead {
+    max-width: 640px;
+    margin: 24px auto 0;
+    color: #000;
+    opacity: 0.8;
+    font-family: "Noto Sans";
+    font-size: clamp(15px, 1.15vw, 19px);
+    font-weight: 500;
+    line-height: 1.6;
+    font-stretch: condensed;
+}
+
+// the shared breadcrumb animates its items in with JS; show them as they are here
+.blog-breadcrumb {
+    flex-wrap: wrap;
+
+    a,
+    span,
+    svg {
+        opacity: 1;
+        transform: none;
+    }
+    svg {
+        opacity: 0.8;
+    }
+}
+
+.blog-list {
+    padding: 0 144px 100px;
+
+    @media screen and (max-width: 1024px) {
+        padding: 0 80px 80px;
+    }
+    @media screen and (max-width: 768px) {
+        padding: 0 20px 60px;
+    }
+    @media screen and (max-width: 480px) {
+        padding: 0 12px 48px;
+    }
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 32px;
+
+    @media screen and (max-width: 1024px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 40px 24px;
+    }
+    @media screen and (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+}
+
+.blog-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    color: #000;
+    text-decoration: none;
+
+    &:hover {
+        .blog-card-img img {
+            transform: scale(1.04);
+        }
+        .blog-card-more {
+            background: $blog-accent;
+        }
+    }
+}
+
+.blog-card-img {
+    overflow: hidden;
+    border-radius: 10px;
+    aspect-ratio: 4 / 3;
+    background: #f1ecfa;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+}
+
+.blog-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+}
+
+.blog-card-date {
+    color: #666;
+    font-family: "Noto Sans";
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.blog-card-title {
+    font-family: "Noto Sans";
+    font-size: clamp(22px, 1.9vw, 32px);
+    font-weight: 500;
+    line-height: 1.05;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.blog-card-excerpt {
+    opacity: 0.8;
+    font-family: "Noto Sans";
+    font-size: clamp(14px, 0.94vw, 17px);
+    font-weight: 500;
+    line-height: 1.55;
+    font-stretch: condensed;
+}
+
+.blog-card-more {
+    margin-top: auto;
+    padding: 8px 18px;
+    border: 2px solid #000;
+    border-radius: 35px;
+    font-family: "Noto Sans";
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    font-variant: all-small-caps;
+    letter-spacing: 0.5px;
+    transition: background 0.3s ease;
+}
+
+.blog-pagination {
+    margin-top: 64px;
+
+    ul {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+    }
+    a,
+    span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 12px;
+        border: 2px solid #000;
+        border-radius: 22px;
+        color: #000;
+        font-family: "Noto Sans";
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .current {
+        background: #000;
+        color: #fff;
+    }
+    a:hover {
+        background: $blog-accent;
+        border-color: $blog-accent;
+    }
+}
+
+.blog-empty {
+    padding: 40px 0;
+    text-align: center;
+    opacity: 0.7;
+}
+
+// ---------- single post ----------
+
+.blog-post {
+    padding-top: 150px;
+
+    @media screen and (max-width: 1024px) {
+        padding-top: 130px;
+    }
+    @media screen and (max-width: 768px) {
+        padding-top: 90px;
+    }
+    .blog-breadcrumb {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+.blog-article {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+
+    @media screen and (max-width: 480px) {
+        padding: 0 12px 60px;
+    }
+}
+
+.blog-article-head {
+    max-width: 860px;
+}
+
+.blog-article-title {
+    color: #000;
+    font-family: "Noto Sans";
+    font-size: clamp(34px, 5vw, 84px);
+    font-weight: 500;
+    line-height: 0.95;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.blog-byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    margin-top: 28px;
+    font-family: "Noto Sans";
+}
+
+.blog-byline-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: $blog-accent;
+}
+
+.blog-byline-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.blog-byline-name {
+    font-weight: 600;
+}
+
+.blog-byline-role,
+.blog-byline-date {
+    color: #666;
+    font-size: var(--fs-xs);
+}
+
+.blog-byline-date {
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    @media screen and (max-width: 480px) {
+        flex-basis: 100%;
+        margin-left: 62px;
+    }
+}
+
+.blog-article-cover {
+    margin: 40px 0 0;
+    overflow: hidden;
+    border-radius: 10px;
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 640px;
+        object-fit: cover;
+    }
+}
+
+.blog-content {
+    max-width: 760px;
+    margin: 48px auto 0;
+    color: #1a1a1a;
+    font-family: "Noto Sans";
+    font-size: clamp(16px, 1.2vw, 20px);
+    font-weight: 400;
+    line-height: 1.7;
+    font-stretch: condensed;
+
+    > * + * {
+        margin-top: 1.1em;
+    }
+    h2,
+    h3,
+    h4 {
+        color: #000;
+        line-height: 1.15;
+        font-stretch: condensed;
+    }
+    h2 {
+        margin-top: 1.8em;
+        font-size: clamp(26px, 2.4vw, 40px);
+        font-weight: 500;
+        font-variant: all-small-caps;
+    }
+    h3 {
+        margin-top: 1.5em;
+        font-size: 1.3em;
+        font-weight: 600;
+    }
+    h4 {
+        margin-top: 1.3em;
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+    a {
+        color: #000;
+        text-decoration: underline;
+        text-decoration-color: $blog-accent-dark;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+
+        &:hover {
+            background: rgba($blog-accent, 0.4);
+        }
+    }
+    strong,
+    b {
+        font-weight: 600;
+        color: #000;
+    }
+    ul,
+    ol {
+        padding-left: 1.3em;
+    }
+    li + li {
+        margin-top: 0.4em;
+    }
+    ul li::marker {
+        color: $blog-accent-dark;
+    }
+    blockquote {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 6px 0 6px 24px;
+        border-left: 4px solid $blog-accent-dark;
+        font-size: 1.15em;
+        font-style: italic;
+        color: #000;
+    }
+    figure {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+    }
+    figcaption {
+        margin-top: 8px;
+        color: #666;
+        font-size: var(--fs-xs);
+        text-align: center;
+    }
+    // YouTube / Vimeo embeds keep 16:9
+    iframe {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border: 0;
+        border-radius: 10px;
+    }
+    .wp-block-embed__wrapper {
+        position: static;
+    }
+    .wp-block-embed__wrapper::before {
+        display: none;
+    }
+    hr {
+        border: 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.12);
+        margin: 2em 0;
+    }
+}
+
+.blog-cta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    max-width: 760px;
+    margin: 56px auto 0;
+    padding: 16px 28px 16px 16px;
+    border-radius: 14px;
+    background: #f4effc;
+    color: #000;
+    text-decoration: none;
+    transition: background 0.3s ease;
+
+    &:hover {
+        background: $blog-accent;
+
+        .blog-cta-arrow {
+            transform: translateX(4px);
+        }
+    }
+    @media screen and (max-width: 480px) {
+        gap: 14px;
+        padding: 12px 16px 12px 12px;
+    }
+}
+
+.blog-cta-img {
+    flex-shrink: 0;
+    width: 120px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 10px;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media screen and (max-width: 480px) {
+        width: 76px;
+    }
+}
+
+.blog-cta-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    font-family: "Noto Sans";
+}
+
+.blog-cta-eyebrow {
+    color: #555;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.blog-cta-name {
+    font-size: clamp(22px, 2vw, 32px);
+    font-weight: 500;
+    line-height: 1.05;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.blog-cta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    color: #555;
+    font-size: var(--fs-xs);
+}
+
+.blog-cta-arrow {
+    font-size: 28px;
+    transition: transform 0.3s ease;
+}
+
+.blog-contacts {
+    max-width: 760px;
+    margin: 40px auto 0;
+    padding-top: 32px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.blog-contacts-title {
+    font-family: "Noto Sans";
+    font-size: clamp(24px, 2vw, 34px);
+    font-weight: 500;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
+
+.blog-contacts-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+
+    @media screen and (max-width: 768px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.blog-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 2px solid #000;
+    border-radius: 14px;
+    color: #000;
+    font-family: "Noto Sans";
+    text-decoration: none;
+    transition: background 0.3s ease, border-color 0.3s ease;
+
+    &:hover {
+        background: $blog-accent;
+        border-color: $blog-accent;
+    }
+    &--whatsapp {
+        background: $blog-accent;
+        border-color: $blog-accent;
+    }
+}
+
+.blog-contact-label {
+    color: #555;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.blog-contact-value {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.blog-back {
+    display: inline-flex;
+    gap: 8px;
+    max-width: 760px;
+    margin: 40px 0 0 calc(50% - min(380px, 50%));
+    color: #000;
+    font-family: "Noto Sans";
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.blog-more {
+    padding: 72px 144px 100px;
+    background: #f8f6fc;
+
+    @media screen and (max-width: 1024px) {
+        padding: 60px 80px 80px;
+    }
+    @media screen and (max-width: 768px) {
+        padding: 48px 20px 60px;
+    }
+    @media screen and (max-width: 480px) {
+        padding: 40px 12px 48px;
+    }
+}
+
+.blog-more-title {
+    margin-bottom: 36px;
+    font-family: "Noto Sans";
+    font-size: clamp(30px, 4vw, 72px);
+    font-weight: 500;
+    line-height: 0.9;
+    font-variant: all-small-caps;
+    font-stretch: condensed;
+}
