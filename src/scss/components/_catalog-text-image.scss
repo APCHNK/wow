@@ -36,7 +36,8 @@
 // text full width below them.
 .catalog-text-image-row {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    // desktop: photo up to 470px wide on the right, text (up to 850px) takes the rest
+    grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
     grid-template-rows: auto 1fr;
     grid-template-areas:
         "lead img"
@@ -44,6 +45,10 @@
     align-items: start;
     column-gap: 80px;
 
+    // smaller laptops: keep the text the wider column
+    @media screen and (max-width: 1366px) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
     @media screen and (max-width: 1024px) {
         column-gap: 40px;
     }
@@ -60,10 +65,12 @@
 
 .catalog-text-image-lead {
     grid-area: lead;
+    max-width: 850px;
 }
 
 .catalog-text-image-rest {
     grid-area: rest;
+    max-width: 850px;
     padding-top: 1.4em;
 
     @media screen and (max-width: 768px) {
@@ -76,7 +83,7 @@
     grid-template-areas:
         "lead"
         "rest";
-    max-width: 900px;
+    max-width: 850px;
 }
 
 .catalog-text-image-desc {
