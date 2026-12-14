@@ -218,6 +218,68 @@ function wow_blog_insert_after_first_paragraph($html, $insert) {
     return $insert . $html;
 }
 
+/* ---------- article links and videos ---------- */
+
+// The must-use Polylang glue (dr-golden5-i18n.php) expects a post ID on
+// post_link, but WordPress passes the post object there: a PHP warning for
+// every article link. An article is never the front page, so it is not needed.
+remove_filter('post_link', 'golden5_fix_front_translation_link', 99);
+
+/**
+ * YouTube players in an article start as a cover photo with a play button; the
+ * player itself loads on click (wow_blog_video_script). Without JavaScript the
+ * cover is a plain link to the video. Playlists keep the normal player.
+ */
+function wow_blog_video_covers($html) {
+    if (!is_singular('post') || !in_the_loop() || !is_main_query()) return $html;
+    $pattern = '~<iframe\b[^>]*\ssrc=(["\'])((?:https?:)?//(?:www\.)?youtube(?:-nocookie)?\.com/embed/(?!videoseries)([\w-]{11})(?:\?[^"\']*)?)\1[^>]*>\s*</iframe>~i';
+    $out = preg_replace_callback($pattern, function ($m) {
+        $embed = add_query_arg('autoplay', '1', html_entity_decode($m[2], ENT_QUOTES, 'UTF-8'));
+        $title = preg_match('~\stitle=(["\'])(.*?)\1~i', $m[0], $t) ? html_entity_decode($t[2], ENT_QUOTES, 'UTF-8') : '';
+        $label = wow_blog_t('Play video', 'Смотреть видео') . ($title !== '' ? ': ' . $title : '');
+        return '<a class="blog-video" href="' . esc_url('https://www.youtube.com/watch?v=' . $m[3]) . '" data-embed="' . esc_url($embed) . '" data-title="' . esc_attr($title) . '" target="_blank" rel="noopener" aria-label="' . esc_attr($label) . '">'
+            . '<img class="blog-video-cover" src="' . esc_url('https://i.ytimg.com/vi/' . $m[3] . '/maxresdefault.jpg') . '" data-fallback="' . esc_url('https://i.ytimg.com/vi/' . $m[3] . '/hqdefault.jpg') . '" alt="" loading="lazy">'
+            . '<span class="blog-video-play"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg></span>'
+            . '</a>';
+    }, $html);
+    return $out === null ? $html : $out;
+}
+add_filter('the_content', 'wow_blog_video_covers', 20);
+
+function wow_blog_video_script() {
+    if (!is_singular('post') || is_404()) return;
+    ?>
+<script>
+(function () {
+    // no HD cover for this video: YouTube answers with a 120px grey stub
+    document.querySelectorAll('.blog-video-cover').forEach(function (img) {
+        function check() {
+            if (img.naturalWidth > 120 || img.src === img.dataset.fallback) return;
+            img.src = img.dataset.fallback;
+        }
+        img.addEventListener('load', check);
+        img.addEventListener('error', check);
+        if (img.complete && img.naturalWidth) check();
+    });
+    document.addEventListener('click', function (e) {
+        var cover = e.target.closest ? e.target.closest('a.blog-video') : null;
+        if (!cover || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        var player = document.createElement('iframe');
+        player.title = cover.dataset.title;
+        player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        player.allowFullscreen = true;
+        player.src = cover.dataset.embed;
+        cover.replaceWith(player);
+        player.focus();
+    });
+})();
+</script>
+    <?php
+}
+add_action('wp_footer', 'wow_blog_video_script', 99);
+
 /* ---------- post fields: the service the article points readers to ---------- */
 
 add_action('acf/init', function () {

@@ -317,7 +317,7 @@ $blog-accent-dark: #D090FF;
         font-size: 1.1em;
         font-weight: 600;
     }
-    a:not(.blog-cta) {
+    a:not(.blog-cta):not(.blog-video) {
         color: #000;
         text-decoration: underline;
         text-decoration-color: $blog-accent-dark;
@@ -349,10 +349,10 @@ $blog-accent-dark: #D090FF;
         padding: 4px 0 4px 26px;
         border-left: 3px solid $blog-accent-dark;
         color: #000;
-        font-size: 1.2em;
+        font-size: 1.4em;
         font-weight: 600;
         font-style: normal;
-        line-height: 1.5;
+        line-height: 1.35;
 
         p + p {
             margin-top: 0.8em;
@@ -382,14 +382,19 @@ $blog-accent-dark: #D090FF;
         font-size: var(--fs-xs);
         text-align: center;
     }
-    // YouTube / Vimeo embeds keep 16:9
+    // players keep their own height (Spotify, SoundCloud, maps)…
     iframe {
         display: block;
         width: 100%;
+        border: 0;
+        border-radius: 16px;
+    }
+    // …videos are 16:9
+    iframe[src*="youtube.com"],
+    iframe[src*="youtube-nocookie.com"],
+    iframe[src*="vimeo.com"] {
         height: auto;
         aspect-ratio: 16 / 9;
-        border: 0;
-        border-radius: 20px;
         background: #0b0b0b;
     }
     .wp-block-embed,
@@ -407,6 +412,54 @@ $blog-accent-dark: #D090FF;
         border: 0;
         border-top: 1px solid rgba(0, 0, 0, 0.12);
         margin: 2em 0;
+    }
+}
+
+// YouTube cover with a play button; the player replaces it on click
+.blog-video {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    aspect-ratio: 16 / 9;
+    background: #0b0b0b;
+
+    &:hover .blog-video-play,
+    &:focus-visible .blog-video-play {
+        background: $blog-accent;
+        transform: translate(-50%, -50%) scale(1.06);
+    }
+    &:focus-visible {
+        outline: 3px solid $blog-accent-dark;
+        outline-offset: 3px;
+    }
+}
+
+.blog-content .blog-video-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.blog-video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #000;
+    transform: translate(-50%, -50%);
+    transition: background 0.3s ease, transform 0.3s ease;
+
+    @media screen and (max-width: 480px) {
+        width: 56px;
+        height: 56px;
     }
 }
 
@@ -517,9 +570,9 @@ $blog-accent-dark: #D090FF;
 
 .blog-contacts-title {
     color: #000;
-    font-size: clamp(26px, 2.4vw, 40px);
+    font-size: clamp(30px, 3.2vw, 52px);
     font-weight: 500;
-    line-height: 1.05;
+    line-height: 1;
     font-variant: all-small-caps;
     font-stretch: condensed;
 }
@@ -603,6 +656,13 @@ $blog-accent-dark: #D090FF;
     @media screen and (max-width: 768px) {
         padding-top: 56px;
         padding-bottom: 60px;
+    }
+
+    // always three cards: keep them in one row on tablets too
+    @media screen and (min-width: 769px) and (max-width: 1024px) {
+        .blog-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 }
 
