@@ -116,6 +116,11 @@ add_action('template_redirect', function () {
     if (!wow_is_blog_view() || wow_blog_visible()) return;
     global $wp_query;
     $wp_query->set_404();
+    // set_404() keeps the found posts: <post>/embed/ and ?feed=rss2&p=<id> would still print them
+    $wp_query->posts = [];
+    $wp_query->post_count = $wp_query->found_posts = 0;
+    $wp_query->post = null;
+    remove_action('template_redirect', 'redirect_canonical'); // /?p=<id> would redirect to the post address
     status_header(404);
     nocache_headers();
 }, 0);
@@ -141,13 +146,34 @@ add_filter('wpseo_sitemap_exclude_taxonomy', function ($exclude, $tax) {
 add_filter('rest_pre_dispatch', function ($result, $server, $request) {
     if (WOW_BLOG_PUBLIC || current_user_can('edit_posts')) return $result;
     $route = (string) $request->get_route();
-    foreach (['/wp/v2/posts', '/wp/v2/categories', '/wp/v2/tags'] as $closed) {
-        if (strpos($route, $closed) === 0) {
+    // Yoast's get_head answers with the title and description of any address.
+    // WordPress matches REST routes in any letter case, hence stripos().
+    foreach (['/wp/v2/posts', '/wp/v2/categories', '/wp/v2/tags', '/yoast/v1/get_head'] as $closed) {
+        if (stripos($route, $closed) === 0) {
             return new WP_Error('rest_no_route', 'No route was found matching the URL and request method.', ['status' => 404]);
         }
     }
     return $result;
 }, 10, 3);
+
+// REST search (/wp/v2/search): no posts or post categories / tags for visitors.
+add_filter('rest_post_search_query', function ($args) {
+    if (wow_blog_visible()) return $args;
+    $args['post_type'] = array_values(array_diff((array) $args['post_type'], ['post']));
+    if (!$args['post_type']) $args['post__in'] = [0];
+    return $args;
+});
+add_filter('rest_term_search_query', function ($args) {
+    if (wow_blog_visible()) return $args;
+    $args['taxonomy'] = array_values(array_diff((array) $args['taxonomy'], ['category', 'post_tag', 'post_format']));
+    if (!$args['taxonomy']) $args['include'] = [0];
+    return $args;
+});
+
+// oEmbed (/oembed/1.0/embed?url=…) would answer with the post title.
+add_filter('oembed_request_post_id', function ($post_id) {
+    return (!wow_blog_visible() && get_post_type($post_id) === 'post') ? 0 : $post_id;
+});
 
 // Feeds list posts too: empty them while the blog is closed.
 add_action('pre_get_posts', function ($q) {
@@ -162,6 +188,13 @@ add_action('after_setup_theme', function () {
 }, 20);
 
 /* ---------- templates ---------- */
+
+// Browser tab title of the list: Polylang makes the page look like a language
+// archive, so it was "English – Golden5Event".
+add_filter('document_title_parts', function ($parts) {
+    if (wow_is_blog_list() && !is_404()) $parts['title'] = wow_blog_t('Blog', 'Блог');
+    return $parts;
+});
 
 add_filter('template_include', function ($template) {
     if (wow_is_blog_list() || is_category() || is_tag() || is_author() || is_date()) {
