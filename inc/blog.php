@@ -3,20 +3,27 @@
  * Blog: /blog/ (list) and /blog/<post-slug>/ (single post); /ru/blog/… for
  * Russian through Polylang.
  *
- * While the blog is being prepared it is visible to logged-in editors only
- * (WOW_BLOG_PUBLIC = false): everyone else, search engines included, gets a
- * 404 on every blog URL; posts are also kept out of the sitemap, the feeds and
- * the public REST API, and the pages carry noindex. Flip the constant to open
- * the blog.
+ * WOW_BLOG_PUBLIC: who sees the blog. false = logged-in editors only: everyone
+ * else gets a 404 on every blog URL, and posts are kept out of the feeds and
+ * the public REST API.
+ * WOW_BLOG_INDEX: whether search engines may list it. false = the pages carry
+ * noindex and stay out of the sitemap. Set it to true when the first real
+ * articles are published and the test one is gone.
  */
 
-const WOW_BLOG_PUBLIC = false;
+const WOW_BLOG_PUBLIC = true;
+const WOW_BLOG_INDEX  = false;
 const WOW_BLOG_SLUG   = 'blog';
 const WOW_BLOG_REWRITE_VERSION = '1';
 
 /** Who may see the blog right now. */
 function wow_blog_visible() {
     return WOW_BLOG_PUBLIC || current_user_can('edit_posts');
+}
+
+/** May search engines list the blog? */
+function wow_blog_indexed() {
+    return WOW_BLOG_PUBLIC && WOW_BLOG_INDEX;
 }
 
 /** English or Russian text depending on the current language. */
@@ -110,10 +117,14 @@ add_filter('pll_translation_url', function ($url, $lang) {
     return wow_is_blog_list() ? wow_blog_url($lang) : $url;
 }, 10, 2);
 
-/* ---------- visibility while the blog is closed ---------- */
+/* ---------- visibility ---------- */
 
 add_action('template_redirect', function () {
-    if (!wow_is_blog_view() || wow_blog_visible()) return;
+    if (!wow_is_blog_view()) return;
+    // Visitors get the list and the articles. Category, tag, author and date
+    // pages are linked from nowhere, and the author address shows the login name.
+    $archive = !wow_is_blog_list() && (is_category() || is_tag() || is_author() || is_date());
+    if (wow_blog_visible() && (!$archive || current_user_can('edit_posts'))) return;
     global $wp_query;
     $wp_query->set_404();
     // set_404() keeps the found posts: <post>/embed/ and ?feed=rss2&p=<id> would still print them
@@ -126,21 +137,21 @@ add_action('template_redirect', function () {
 }, 0);
 
 add_filter('wp_robots', function ($robots) {
-    if (!WOW_BLOG_PUBLIC && wow_is_blog_view()) {
+    if (!wow_blog_indexed() && wow_is_blog_view()) {
         $robots['noindex'] = true;
         $robots['nofollow'] = true;
     }
     return $robots;
 }, 99);
 add_filter('wpseo_robots', function ($robots) {
-    return (!WOW_BLOG_PUBLIC && wow_is_blog_view()) ? 'noindex, nofollow' : $robots;
+    return (!wow_blog_indexed() && wow_is_blog_view()) ? 'noindex, nofollow' : $robots;
 }, 99);
 
 add_filter('wpseo_sitemap_exclude_post_type', function ($exclude, $type) {
-    return (!WOW_BLOG_PUBLIC && $type === 'post') ? true : $exclude;
+    return (!wow_blog_indexed() && $type === 'post') ? true : $exclude;
 }, 10, 2);
 add_filter('wpseo_sitemap_exclude_taxonomy', function ($exclude, $tax) {
-    return (!WOW_BLOG_PUBLIC && in_array($tax, ['category', 'post_tag', 'post_format'], true)) ? true : $exclude;
+    return (!wow_blog_indexed() && in_array($tax, ['category', 'post_tag', 'post_format'], true)) ? true : $exclude;
 }, 10, 2);
 
 add_filter('rest_pre_dispatch', function ($result, $server, $request) {
