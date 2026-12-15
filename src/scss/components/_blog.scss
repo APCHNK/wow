@@ -463,10 +463,13 @@ $blog-accent-dark: #D090FF;
     }
 }
 
-// the home page video after the first section
-.blog-content .blog-home-video {
+// the video and the player between the paragraphs
+.blog-content .blog-home-video,
+.blog-content .blog-player {
     margin-top: 1.6em;
     margin-bottom: 1.6em;
+}
+.blog-content .blog-home-video {
     overflow: hidden;
     border-radius: 16px;
     background: #0b0b0b;

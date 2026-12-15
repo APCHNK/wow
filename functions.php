@@ -17,6 +17,7 @@ require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/responsive-images.php';
 require_once get_template_directory() . '/inc/tracking.php';
 require_once get_template_directory() . '/inc/blog.php';
+require_once get_template_directory() . '/inc/blog-settings.php';
 
 // Allow SVG uploads
 function wow_allow_svg($mimes) {

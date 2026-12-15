@@ -231,58 +231,109 @@ function wow_blog_excerpt($post_id, $words = 26) {
     return wp_trim_words($text, $words, '…');
 }
 
-/** True when position $pos of the post HTML is inside a quote, list, table, figure or div. */
-function wow_blog_is_nested($html, $pos) {
-    $before = substr($html, 0, $pos);
-    foreach (['blockquote', 'ul', 'ol', 'table', 'figure', 'div'] as $tag) {
-        $opened = preg_match_all('~<' . $tag . '\b~i', $before);
-        $closed = preg_match_all('~</' . $tag . '\s*>~i', $before);
-        if ($opened > $closed) return true;
+/* ---------- blocks between the paragraphs ---------- */
+
+/**
+ * Top-level elements of the post HTML as [tag, start, end] offsets. Anything
+ * inside a quote, list, table, figure or group belongs to its outer element.
+ */
+function wow_blog_elements($html, $tags) {
+    preg_match_all('~<(/?)(' . $tags . ')\b[^>]*>~i', $html, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    $elements = [];
+    $open = []; // [tag, start], outermost first
+    foreach ($found as $m) {
+        $tag = strtolower($m[2][0]);
+        $pos = $m[0][1];
+        if ($m[1][0] === '') {
+            // a paragraph without </p> ends where the next element starts
+            if ($open && end($open)[0] === 'p') {
+                $p = array_pop($open);
+                if (!$open) $elements[] = ['p', $p[1], $pos];
+            }
+            $open[] = [$tag, $pos];
+            continue;
+        }
+        if (!in_array($tag, array_column($open, 0), true)) continue;
+        do { $last = array_pop($open); } while ($last[0] !== $tag);
+        if (!$open) $elements[] = [$last[0], $last[1], $pos + strlen($m[0][0])];
     }
-    return false;
+    if ($open && $open[0][0] === 'p') $elements[] = ['p', $open[0][1], strlen($html)];
+    return $elements;
 }
 
 /**
- * Put $insert right after the first top-level paragraph of the post HTML (not
- * one inside a quote, list, table or figure). No such paragraph: put it first.
+ * Put the shared blocks between the paragraphs of an article, so the article
+ * itself can be plain text. $blocks: [['after' => 3, 'html' => '…'], …].
+ *
+ * A block stands after the given paragraph, or after the last one when the
+ * article is shorter. Only top-level paragraphs with text count; headings,
+ * lists, quotes and figures do not. "We offer:" is not torn from its list.
  */
-function wow_blog_insert_after_first_paragraph($html, $insert) {
-    $offset = 0;
-    while (($pos = stripos($html, '</p>', $offset)) !== false) {
-        if (!wow_blog_is_nested($html, $pos)) return substr_replace($html, $insert, $pos + 4, 0);
-        $offset = $pos + 4;
+function wow_blog_place_blocks($html, $blocks) {
+    $tags  = 'p|h[1-6]|ul|ol|dl|table|blockquote|figure|details|pre';
+    $boxes = '|div|section|article|aside|main|header|footer|form';
+    $points = [];
+    // second pass: the whole article may sit inside one <div> or <article>
+    foreach ([$tags . $boxes, $tags] as $set) {
+        $elements = wow_blog_elements($html, $set);
+        foreach ($elements as $i => $el) {
+            if ($el[0] !== 'p') continue;
+            $text = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(wp_strip_all_tags(substr($html, $el[1], $el[2] - $el[1])), ENT_QUOTES, 'UTF-8')));
+            if ($text === '') continue;
+            $next = $elements[$i + 1] ?? null;
+            $points[] = (substr($text, -1) === ':' && $next && in_array($next[0], ['ul', 'ol', 'dl', 'table'], true)) ? $next[2] : $el[2];
+        }
+        if ($points) break;
     }
-    return $insert . $html;
+
+    $blocks = array_filter($blocks, function ($block) { return $block['html'] !== ''; });
+    usort($blocks, function ($a, $b) { return $a['after'] <=> $b['after']; });
+    $insert = [];
+    foreach ($blocks as $block) {
+        $pos = $points ? $points[min(max(1, (int) $block['after']), count($points)) - 1] : strlen($html);
+        $insert[$pos] = ($insert[$pos] ?? '') . $block['html'];
+    }
+    krsort($insert);
+    foreach ($insert as $pos => $add) $html = substr_replace($html, $add, $pos, 0);
+    return $html;
 }
 
-/** Put $insert before the second top-level H2 (after the first section). Fewer H2s: put it last. */
-function wow_blog_insert_before_second_heading($html, $insert) {
-    preg_match_all('~<h2\b~i', $html, $found, PREG_OFFSET_CAPTURE);
-    $seen = 0;
-    foreach ($found[0] as $h2) {
-        if (wow_blog_is_nested($html, $h2[1])) continue;
-        if (++$seen === 2) return substr_replace($html, $insert, $h2[1], 0);
-    }
-    return $html . $insert;
+/** Mux video, rendered with the same block as on the home page. */
+function wow_blog_mux_video($row) {
+    set_query_var('wow_current_section', $row);
+    ob_start();
+    get_template_part('template-parts/sections/block', 'video');
+    $html = trim(ob_get_clean());
+    set_query_var('wow_current_section', '');
+    return '<div class="blog-home-video">' . $html . '</div>';
+}
+
+/** YouTube, Vimeo, Spotify, SoundCloud… link as a player; empty when the service is unknown. */
+function wow_blog_player($url) {
+    global $wp_embed;
+    if (!$url || !$wp_embed) return '';
+    // [embed] keeps the answer of the service with the post, no request on every view
+    $html = (string) $wp_embed->run_shortcode('[embed]' . esc_url_raw($url) . '[/embed]');
+    return stripos($html, '<iframe') === false ? '' : '<div class="blog-player">' . wow_blog_video_covers($html) . '</div>';
 }
 
 /**
- * The video of the home page ("Video Section" block) for the articles: the same
- * block is rendered here, so replacing the video on the home page replaces it
- * in every article. Empty when the home page has no such video.
+ * The video for the articles (Post Settings -> Video): the one of the home page
+ * ("Video Section" block), so replacing it there replaces it in every article,
+ * or another one. Empty when there is no video.
  */
-function wow_blog_home_video() {
+function wow_blog_shared_video() {
+    if (!wow_blog_setting('video_show')) return '';
+    if (wow_blog_setting('video_source') === 'own') {
+        $video = trim((string) wow_blog_setting('video_link'));
+        if (preg_match('~^https?://~i', $video)) return wow_blog_player($video);
+        return preg_match('~^\w{10,}$~', $video) ? wow_blog_mux_video(['video_section_file' => $video]) : '';
+    }
     $home = (int) get_option('page_on_front');
     if ($home && function_exists('pll_get_post')) $home = (int) (pll_get_post($home) ?: $home);
     if (!$home || !function_exists('get_field')) return '';
     foreach ((array) get_field('page_sections', $home) as $row) {
-        if (($row['acf_fc_layout'] ?? '') !== 'video' || empty($row['video_section_file'])) continue;
-        set_query_var('wow_current_section', $row);
-        ob_start();
-        get_template_part('template-parts/sections/block', 'video');
-        $html = trim(ob_get_clean());
-        set_query_var('wow_current_section', '');
-        return '<div class="blog-home-video">' . $html . '</div>';
+        if (($row['acf_fc_layout'] ?? '') === 'video' && !empty($row['video_section_file'])) return wow_blog_mux_video($row);
     }
     return '';
 }
@@ -360,11 +411,11 @@ add_action('acf/init', function () {
             [
                 'key' => 'field_blog_cta_page', 'label' => 'Related service page', 'name' => 'blog_cta_page',
                 'type' => 'post_object', 'post_type' => ['project_catalog'], 'return_format' => 'id', 'allow_null' => 1, 'ui' => 1,
-                'instructions' => 'The card under the article links here (e.g. Wedding in Monaco). Leave empty to link to WhatsApp.',
+                'instructions' => 'The card in this article links here (e.g. Wedding in Monaco). Empty: the page from Posts -> Post Settings.',
             ],
             [
                 'key' => 'field_blog_cta_tags', 'label' => 'Card tags', 'name' => 'blog_cta_tags', 'type' => 'text',
-                'instructions' => 'Optional, comma separated, e.g. Weddings, Private, Corporate',
+                'instructions' => 'Comma separated, e.g. Weddings, Private, Corporate. Empty: the tags from Posts -> Post Settings.',
             ],
         ],
         'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'post']]],

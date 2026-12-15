@@ -2,13 +2,14 @@
 /**
  * Single blog post: /blog/<slug>/.
  * Same structure as the reference news post: breadcrumbs and H1, byline, the
- * article with a service card right after its first paragraph and the home page
- * video after its first section, a contact block, a link back to the blog, then
- * three more articles.
+ * article, a contact block, a link back to the blog, then three more articles.
+ * The article is plain text: the service card (after paragraph 1), the video
+ * (after 3) and the music player (after 5) are added here, see Posts -> Post
+ * Settings.
  */
 get_header();
 
-$wa_url   = 'https://wa.me/34658574201';
+$wa_url   = 'https://wa.me/' . preg_replace('/\D/', '', (string) wow_blog_setting('whatsapp'));
 $phone    = get_field('footer_phone', 'option') ?: '+34658574201';
 $email    = get_field('footer_email', 'option') ?: 'info@golden5event.com';
 $avatar   = get_site_icon_url(96) ?: home_url('/apple-touch-icon.png');
@@ -18,10 +19,10 @@ $wa_icon  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" view
 
 while (have_posts()) : the_post();
     $post_id  = get_the_ID();
-    $cta_page = (int) get_field('blog_cta_page', $post_id);
+    $cta_page = (int) (get_field('blog_cta_page', $post_id) ?: wow_blog_setting('card_page'));
     if ($cta_page && function_exists('pll_get_post')) $cta_page = (int) (pll_get_post($cta_page) ?: $cta_page);
     if ($cta_page && get_post_status($cta_page) !== 'publish') $cta_page = 0;
-    $cta_tags = array_filter(array_map('trim', explode(',', (string) get_field('blog_cta_tags', $post_id))));
+    $cta_tags = array_filter(array_map('trim', explode(',', (string) (get_field('blog_cta_tags', $post_id) ?: wow_blog_setting('card_tags')))));
 
     // card photo: the service page's banner, else the post's own image
     $cta_img = '';
@@ -38,14 +39,14 @@ while (have_posts()) : the_post();
 
     $cta_name = $cta_page ? get_the_title($cta_page) : wow_blog_t('Talk to Golden5Event on WhatsApp', 'Напишите Golden5Event в WhatsApp');
     $contacts_title = $cta_page
-        ? sprintf(wow_blog_t('%s: plan it with Golden5Event', '%s: организуем вместе с Golden5Event'), get_the_title($cta_page))
-        : wow_blog_t('Plan your event with Golden5Event | Weddings, Private & Corporate Events in Europe', 'Организуйте мероприятие с Golden5Event | Свадьбы, частные и корпоративные события в Европе');
+        ? str_replace('{service}', get_the_title($cta_page), wow_blog_setting_text('contacts_service'))
+        : wow_blog_setting_text('contacts_general');
 
     ob_start(); ?>
 <a class="blog-cta" href="<?php echo esc_url($cta_page ? get_permalink($cta_page) : $wa_url); ?>">
     <span class="blog-cta-img<?php echo $cta_img ? '' : ' blog-cta-img--empty'; ?>"><?php echo $cta_img; ?></span>
     <span class="blog-cta-body">
-        <span class="blog-cta-eyebrow"><?php echo esc_html(wow_blog_t('Planning a similar event?', 'Планируете похожее мероприятие?')); ?></span>
+        <span class="blog-cta-eyebrow"><?php echo esc_html(wow_blog_setting_text('card_caption')); ?></span>
         <span class="blog-cta-name"><?php echo esc_html($cta_name); ?></span>
         <?php if ($cta_tags) : ?>
         <span class="blog-cta-tags"><?php foreach ($cta_tags as $tag) echo '<span>#' . esc_html($tag) . '</span>'; ?></span>
@@ -58,8 +59,11 @@ while (have_posts()) : the_post();
 
     ob_start();
     the_content();
-    $content = wow_blog_insert_before_second_heading(ob_get_clean(), wow_blog_home_video());
-    $content = wow_blog_insert_after_first_paragraph($content, $cta_html);
+    $content = wow_blog_place_blocks(ob_get_clean(), [
+        ['after' => wow_blog_setting('card_after'), 'html' => wow_blog_setting('card_show') ? $cta_html : ''],
+        ['after' => wow_blog_setting('video_after'), 'html' => wow_blog_shared_video()],
+        ['after' => wow_blog_setting('player_after'), 'html' => wow_blog_player(wow_blog_setting('player_link'))],
+    ]);
 ?>
 <main class="blog-post">
     <header class="blog-post-head">
@@ -79,9 +83,9 @@ while (have_posts()) : the_post();
         <div class="blog-byline">
             <img class="blog-byline-avatar" src="<?php echo esc_url($avatar); ?>" alt="" width="48" height="48">
             <div class="blog-byline-text">
-                <span class="blog-byline-name">Golden5Event</span>
+                <span class="blog-byline-name"><?php echo esc_html(wow_blog_setting('byline_name')); ?></span>
                 <span class="blog-byline-role">
-                    <?php echo esc_html(wow_blog_t('Luxury event planning & artist booking', 'Организация мероприятий и букинг артистов')); ?>
+                    <?php echo esc_html(wow_blog_setting_text('byline_role')); ?>
                     <span aria-hidden="true">·</span>
                     <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date()); ?></time>
                 </span>
