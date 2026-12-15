@@ -4,8 +4,7 @@
  * Same structure as the reference news post: breadcrumbs and H1, byline, the
  * article, a contact block, a link back to the blog, then three more articles.
  * The article is plain text: the service card (after paragraph 1), the video
- * (after 3) and the music player (after 5) are added here, see Posts -> Post
- * Settings.
+ * (after 3) and the photo (after 5) are added here, see Posts -> Post Settings.
  */
 get_header();
 
@@ -62,7 +61,7 @@ while (have_posts()) : the_post();
     $content = wow_blog_place_blocks(ob_get_clean(), [
         ['after' => wow_blog_setting('card_after'), 'html' => wow_blog_setting('card_show') ? $cta_html : ''],
         ['after' => wow_blog_setting('video_after'), 'html' => wow_blog_shared_video()],
-        ['after' => wow_blog_setting('player_after'), 'html' => wow_blog_player(wow_blog_setting('player_link'))],
+        ['after' => wow_blog_setting('photo_after'), 'html' => wow_blog_shared_photo()],
     ]);
 ?>
 <main class="blog-post">

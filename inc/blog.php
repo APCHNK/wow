@@ -308,7 +308,7 @@ function wow_blog_mux_video($row) {
     return '<div class="blog-home-video">' . $html . '</div>';
 }
 
-/** YouTube, Vimeo, Spotify, SoundCloud… link as a player; empty when the service is unknown. */
+/** A YouTube or Vimeo link as a player; empty when the service is unknown. */
 function wow_blog_player($url) {
     global $wp_embed;
     if (!$url || !$wp_embed) return '';
@@ -336,6 +336,19 @@ function wow_blog_shared_video() {
         if (($row['acf_fc_layout'] ?? '') === 'video' && !empty($row['video_section_file'])) return wow_blog_mux_video($row);
     }
     return '';
+}
+
+/** The photo for the articles (Post Settings -> Photo), the same in all of them. Empty when none is chosen. */
+function wow_blog_shared_photo() {
+    $id = wow_blog_setting('photo_show') ? (int) wow_blog_setting('photo_image') : 0;
+    if (!$id) return '';
+    $img = wp_get_attachment_image($id, 'full', false, [
+        'loading' => 'lazy',
+        'sizes'   => '(max-width: 800px) 100vw, 760px',
+        // not the photo's own text: it names one event and place, the photo stands in articles about others
+        'alt'     => wow_blog_t('Event by Golden5Event', 'Мероприятие Golden5Event'),
+    ]);
+    return $img ? '<figure class="blog-photo">' . $img . '</figure>' : '';
 }
 
 /* ---------- article links and videos ---------- */

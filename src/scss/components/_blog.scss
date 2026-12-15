@@ -463,9 +463,10 @@ $blog-accent-dark: #D090FF;
     }
 }
 
-// the video and the player between the paragraphs
+// the video and the photo between the paragraphs
 .blog-content .blog-home-video,
-.blog-content .blog-player {
+.blog-content .blog-player,
+.blog-content .blog-photo {
     margin-top: 1.6em;
     margin-bottom: 1.6em;
 }

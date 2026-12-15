@@ -3,7 +3,7 @@
  * Posts -> Post Settings: everything that is the same in all blog articles.
  *
  * The article itself is plain text (paragraphs, headings, lists, quotes). The
- * site adds the service card, the video and the player between the paragraphs
+ * site adds the service card, the video and the photo between the paragraphs
  * (wow_blog_place_blocks in inc/blog.php); what they show and after which
  * paragraph they stand is set here.
  */
@@ -71,12 +71,13 @@ add_action('acf/init', function () {
                     'instructions' => 'A YouTube or Vimeo link, or a Mux Playback ID.',
                     'conditional_logic' => [[['field' => 'field_blogset_video_source', 'operator' => '==', 'value' => 'own']]],
                 ]),
-                $tab('player', 'Music player'),
-                $field('player_link', 'Link', 'url', [
-                    'wrapper' => ['width' => 50],
-                    'instructions' => 'A Spotify or SoundCloud link; YouTube and Vimeo work too. Empty: no player in the articles.',
+                $tab('photo', 'Photo'),
+                $show('photo'),
+                $after('photo', 5),
+                $field('photo_image', 'Photo', 'image', [
+                    'return_format' => 'id', 'preview_size' => 'medium', 'mime_types' => 'jpg, jpeg, png, webp',
+                    'instructions' => 'The same photo in every article. A horizontal one, at least 1600 px wide, looks best. Empty: no photo in the articles.',
                 ]),
-                $after('player', 5),
                 $tab('texts', 'Byline and contacts'),
                 $field('byline_name', 'Name under the title', 'text', ['default_value' => 'Golden5Event', 'placeholder' => 'Golden5Event', 'wrapper' => ['width' => 50]]),
                 $field('whatsapp', 'WhatsApp number', 'text', [
