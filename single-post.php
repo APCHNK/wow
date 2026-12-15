@@ -2,8 +2,9 @@
 /**
  * Single blog post: /blog/<slug>/.
  * Same structure as the reference news post: breadcrumbs and H1, byline, the
- * article with a service card right after its first paragraph, a contact block,
- * a link back to the blog, then three more articles.
+ * article with a service card right after its first paragraph and the home page
+ * video after its first section, a contact block, a link back to the blog, then
+ * three more articles.
  */
 get_header();
 
@@ -57,7 +58,8 @@ while (have_posts()) : the_post();
 
     ob_start();
     the_content();
-    $content = wow_blog_insert_after_first_paragraph(ob_get_clean(), $cta_html);
+    $content = wow_blog_insert_before_second_heading(ob_get_clean(), wow_blog_home_video());
+    $content = wow_blog_insert_after_first_paragraph($content, $cta_html);
 ?>
 <main class="blog-post">
     <header class="blog-post-head">

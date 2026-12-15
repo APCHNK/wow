@@ -231,6 +231,17 @@ function wow_blog_excerpt($post_id, $words = 26) {
     return wp_trim_words($text, $words, '…');
 }
 
+/** True when position $pos of the post HTML is inside a quote, list, table, figure or div. */
+function wow_blog_is_nested($html, $pos) {
+    $before = substr($html, 0, $pos);
+    foreach (['blockquote', 'ul', 'ol', 'table', 'figure', 'div'] as $tag) {
+        $opened = preg_match_all('~<' . $tag . '\b~i', $before);
+        $closed = preg_match_all('~</' . $tag . '\s*>~i', $before);
+        if ($opened > $closed) return true;
+    }
+    return false;
+}
+
 /**
  * Put $insert right after the first top-level paragraph of the post HTML (not
  * one inside a quote, list, table or figure). No such paragraph: put it first.
@@ -238,17 +249,42 @@ function wow_blog_excerpt($post_id, $words = 26) {
 function wow_blog_insert_after_first_paragraph($html, $insert) {
     $offset = 0;
     while (($pos = stripos($html, '</p>', $offset)) !== false) {
-        $before = substr($html, 0, $pos);
-        $nested = false;
-        foreach (['blockquote', 'ul', 'ol', 'table', 'figure', 'div'] as $tag) {
-            $opened = preg_match_all('~<' . $tag . '\b~i', $before);
-            $closed = preg_match_all('~</' . $tag . '\s*>~i', $before);
-            if ($opened > $closed) { $nested = true; break; }
-        }
-        if (!$nested) return substr_replace($html, $insert, $pos + 4, 0);
+        if (!wow_blog_is_nested($html, $pos)) return substr_replace($html, $insert, $pos + 4, 0);
         $offset = $pos + 4;
     }
     return $insert . $html;
+}
+
+/** Put $insert before the second top-level H2 (after the first section). Fewer H2s: put it last. */
+function wow_blog_insert_before_second_heading($html, $insert) {
+    preg_match_all('~<h2\b~i', $html, $found, PREG_OFFSET_CAPTURE);
+    $seen = 0;
+    foreach ($found[0] as $h2) {
+        if (wow_blog_is_nested($html, $h2[1])) continue;
+        if (++$seen === 2) return substr_replace($html, $insert, $h2[1], 0);
+    }
+    return $html . $insert;
+}
+
+/**
+ * The video of the home page ("Video Section" block) for the articles: the same
+ * block is rendered here, so replacing the video on the home page replaces it
+ * in every article. Empty when the home page has no such video.
+ */
+function wow_blog_home_video() {
+    $home = (int) get_option('page_on_front');
+    if ($home && function_exists('pll_get_post')) $home = (int) (pll_get_post($home) ?: $home);
+    if (!$home || !function_exists('get_field')) return '';
+    foreach ((array) get_field('page_sections', $home) as $row) {
+        if (($row['acf_fc_layout'] ?? '') !== 'video' || empty($row['video_section_file'])) continue;
+        set_query_var('wow_current_section', $row);
+        ob_start();
+        get_template_part('template-parts/sections/block', 'video');
+        $html = trim(ob_get_clean());
+        set_query_var('wow_current_section', '');
+        return '<div class="blog-home-video">' . $html . '</div>';
+    }
+    return '';
 }
 
 /* ---------- article links and videos ---------- */
