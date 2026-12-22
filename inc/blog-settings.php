@@ -87,7 +87,19 @@ add_action('acf/init', function () {
             ],
             $text('byline_role', 'Line under the name', 'Luxury event planning & artist booking', 'Организация мероприятий и букинг артистов'),
             $text('contacts_service', 'Contacts title, article with a service page', '{service}: plan it with Golden5Event', '{service}: организуем вместе с Golden5Event', ['instructions' => '{service} is replaced with the name of the service page.']),
-            $text('contacts_general', 'Contacts title, article without one', 'Plan your event with Golden5Event | Weddings, Private & Corporate Events in Europe', 'Организуйте мероприятие с Golden5Event | Свадьбы, частные и корпоративные события в Европе')
+            $text('contacts_general', 'Contacts title, article without one', 'Plan your event with Golden5Event | Weddings, Private & Corporate Events in Europe', 'Организуйте мероприятие с Golden5Event | Свадьбы, частные и корпоративные события в Европе'),
+            [
+                $tab('list', 'Blog page'),
+                $field('list_note', '', 'message', ['message' => 'Texts of the page with all articles (/blog/ and /ru/blog/). An emptied field returns to its default text.']),
+            ],
+            $text('list_title', 'Page title', 'Blog', 'Блог'),
+            $text('list_lead', 'Line under the title', 'News, ideas and stories from the events we plan across Europe.', 'Новости, идеи и истории о мероприятиях, которые мы организуем по Европе.'),
+            $text('list_read', 'Button of the newest article', 'Read', 'Читать'),
+            $text('list_heading', 'Title above the other articles', 'Stay up to date', 'Будьте в курсе'),
+            $text('list_subheading', 'Line under that title', 'The latest articles', 'Самые свежие статьи'),
+            $text('list_count', 'Counter', 'Showing {shown} of {total} articles', 'Показано статей: {shown} из {total}', ['instructions' => '{shown} and {total} are replaced with the numbers. The counter and the button below appear from the 8th article.']),
+            $text('list_more', 'Button that adds articles', 'Load more', 'Показать ещё'),
+            $text('list_empty', 'When there are no articles', 'No articles yet.', 'Статей пока нет.')
         ),
         'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'post-settings']]],
     ]);

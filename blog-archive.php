@@ -6,8 +6,8 @@
 get_header();
 
 if (wow_is_blog_list()) {
-    $blog_title = wow_blog_t('Blog', 'Блог');
-    $blog_lead  = wow_blog_t('News, ideas and stories from the events we plan across Europe.', 'Новости, идеи и истории о мероприятиях, которые мы организуем по Европе.');
+    $blog_title = wow_blog_setting_text('list_title');
+    $blog_lead  = wow_blog_setting_text('list_lead');
 } else {
     $blog_title = wp_strip_all_tags(get_the_archive_title());
     $blog_lead  = wp_strip_all_tags(get_the_archive_description());
@@ -52,7 +52,7 @@ if (wow_is_blog_list()) {
         <span class="blog-top-img"><?php echo $blog_top_img; ?></span>
         <span class="blog-top-body">
             <h2 class="blog-top-title"><?php the_title(); ?></h2>
-            <span class="blog-top-button"><?php echo esc_html(wow_blog_t('Read', 'Читать')); ?> <span aria-hidden="true">→</span></span>
+            <span class="blog-top-button"><?php echo esc_html(wow_blog_setting_text('list_read')); ?> <span aria-hidden="true">→</span></span>
         </span>
     </a>
     <?php endif; ?>
@@ -60,8 +60,8 @@ if (wow_is_blog_list()) {
     <?php if (have_posts()) : ?>
     <section class="blog-list">
         <?php if ($blog_is_list && $blog_page === 1) : ?>
-        <h2 class="blog-list-title"><?php echo esc_html(wow_blog_t('Stay up to date', 'Будьте в курсе')); ?></h2>
-        <p class="blog-list-lead"><?php echo esc_html(wow_blog_t('The latest articles', 'Самые свежие статьи')); ?></p>
+        <h2 class="blog-list-title"><?php echo esc_html(wow_blog_setting_text('list_heading')); ?></h2>
+        <p class="blog-list-lead"><?php echo esc_html(wow_blog_setting_text('list_subheading')); ?></p>
         <?php endif; ?>
         <div class="blog-grid">
             <?php while (have_posts()) : the_post(); get_template_part('template-parts/blog/card'); endwhile; ?>
@@ -71,13 +71,12 @@ if (wow_is_blog_list()) {
             $blog_to    = min($blog_total, $blog_page * (int) $wp_query->get('posts_per_page') + 1);
             if ($wp_query->max_num_pages > 1) : ?>
         <div class="blog-more-posts">
-            <p class="blog-count" aria-live="polite"><?php printf(
-                esc_html(wow_blog_t('Showing %1$s of %2$s articles', 'Показано статей: %1$s из %2$s')),
-                '<span class="blog-count-to">' . $blog_to . '</span>',
-                $blog_total
-            ); ?></p>
+            <p class="blog-count" aria-live="polite"><?php echo strtr(esc_html(wow_blog_setting_text('list_count')), [
+                '{shown}' => '<span class="blog-count-to">' . $blog_to . '</span>',
+                '{total}' => $blog_total,
+            ]); ?></p>
             <?php if ($blog_page < $wp_query->max_num_pages) : ?>
-            <a class="blog-load-more" href="<?php echo esc_url(wow_blog_url() . 'page/' . ($blog_page + 1) . '/'); ?>"><?php echo esc_html(wow_blog_t('Load more', 'Показать ещё')); ?></a>
+            <a class="blog-load-more" href="<?php echo esc_url(wow_blog_url() . 'page/' . ($blog_page + 1) . '/'); ?>"><?php echo esc_html(wow_blog_setting_text('list_more')); ?></a>
             <?php endif; ?>
         </div>
             <?php endif;
@@ -88,7 +87,7 @@ if (wow_is_blog_list()) {
     </section>
     <?php elseif (!$wp_query->post_count) : ?>
     <section class="blog-list">
-        <p class="blog-empty"><?php echo esc_html(wow_blog_t('No articles yet.', 'Статей пока нет.')); ?></p>
+        <p class="blog-empty"><?php echo esc_html(wow_blog_setting_text('list_empty')); ?></p>
     </section>
     <?php endif; ?>
 </main>

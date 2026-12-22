@@ -216,7 +216,7 @@ add_action('after_setup_theme', function () {
 // Browser tab title of the list: Polylang makes the page look like a language
 // archive, so it was "English – Golden5Event".
 add_filter('document_title_parts', function ($parts) {
-    if (wow_is_blog_list() && !is_404()) $parts['title'] = wow_blog_t('Blog', 'Блог');
+    if (wow_is_blog_list() && !is_404()) $parts['title'] = esc_html(wow_blog_setting_text('list_title'));
     return $parts;
 });
 
