@@ -94,7 +94,7 @@ add_action('wp_loaded', function () {
 add_action('pre_get_posts', function ($q) {
     if (is_admin() || !$q->is_main_query() || !$q->get('wow_blog')) return;
     $q->set('post_type', 'post');
-    $q->set('posts_per_page', 9);
+    $q->set('posts_per_page', 6); // the cards; the newest article stands above them, see below
     $q->set('ignore_sticky_posts', true);
     // Only the posts of the page language (/blog/ English, /ru/blog/ Russian).
     // Taken from Polylang, not from the matched rule: home_url() is /ru/ on
@@ -105,6 +105,19 @@ add_action('pre_get_posts', function ($q) {
         $q->set('tax_query', [['taxonomy' => 'language', 'field' => 'slug', 'terms' => [$lang]]]);
     }
 });
+
+// The first page shows the newest article large and six cards under it, every
+// next page six more cards. The large one is not part of the count.
+add_filter('post_limits', function ($limits, $q) {
+    if (is_admin() || !$q->is_main_query() || !$q->get('wow_blog') || $q->is_feed()) return $limits;
+    $per  = (int) $q->get('posts_per_page');
+    $page = max(1, (int) $q->get('paged'));
+    return $page === 1 ? 'LIMIT 0, ' . ($per + 1) : 'LIMIT ' . (($page - 1) * $per + 1) . ', ' . $per;
+}, 10, 2);
+add_filter('found_posts', function ($found, $q) {
+    if (is_admin() || !$q->is_main_query() || !$q->get('wow_blog') || $q->is_feed()) return $found;
+    return max(0, (int) $found - 1);
+}, 10, 2);
 
 // "Keep reading" and other secondary post lists: current language only.
 function wow_blog_lang_args(array $args) {
@@ -214,6 +227,43 @@ add_filter('template_include', function ($template) {
     }
     return $template;
 }, 20);
+
+/** "Load more" on the list: adds the cards of the next page; without JavaScript it is a plain link to that page. */
+function wow_blog_more_script() {
+    if (!wow_is_blog_list() || is_404()) return;
+    ?>
+<script>
+(function () {
+    var button = document.querySelector('.blog-load-more');
+    var grid = document.querySelector('.blog-list .blog-grid');
+    if (!button || !grid || !window.fetch) return;
+    button.addEventListener('click', function (e) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (button.getAttribute('aria-busy') === 'true') return;
+        button.setAttribute('aria-busy', 'true');
+        fetch(button.href, { credentials: 'same-origin' }).then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.text();
+        }).then(function (html) {
+            var page = new DOMParser().parseFromString(html, 'text/html');
+            var cards = page.querySelectorAll('.blog-list .blog-card');
+            if (!cards.length) throw new Error('no cards');
+            cards.forEach(function (card) { grid.appendChild(document.importNode(card, true)); });
+            var to = document.querySelector('.blog-count-to');
+            var newTo = page.querySelector('.blog-count-to');
+            if (to && newTo) to.textContent = newTo.textContent;
+            grid.children[grid.children.length - cards.length].focus({ preventScroll: true });
+            var next = page.querySelector('.blog-load-more');
+            if (next) button.href = next.getAttribute('href'); else button.remove();
+            button.removeAttribute('aria-busy');
+        }).catch(function () { window.location.href = button.href; });
+    });
+})();
+</script>
+    <?php
+}
+add_action('wp_footer', 'wow_blog_more_script', 99);
 
 add_filter('body_class', function ($classes) {
     if (wow_is_blog_view()) $classes[] = 'wow-blog';
