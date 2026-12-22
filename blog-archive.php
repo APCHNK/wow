@@ -15,21 +15,20 @@ if (wow_is_blog_list()) {
 ?>
 <main class="blog-archive">
     <section class="blog-hero">
+        <nav class="wedding-projects-breadcrumb blog-breadcrumb" aria-label="Breadcrumb">
+            <a href="<?php echo esc_url(wow_lang_home()); ?>"><?php pll_e('Main'); ?></a>
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M0.707031 0.707092L7.70703 7.70709L0.707031 14.7071" stroke="black" stroke-width="2"/></svg>
+            <?php if (wow_is_blog_list()) : ?>
+                <span><?php echo esc_html($blog_title); ?></span>
+            <?php else : ?>
+                <a href="<?php echo esc_url(wow_blog_url()); ?>"><?php echo esc_html(wow_blog_t('Blog', 'Блог')); ?></a>
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M0.707031 0.707092L7.70703 7.70709L0.707031 14.7071" stroke="black" stroke-width="2"/></svg>
+                <span><?php echo esc_html($blog_title); ?></span>
+            <?php endif; ?>
+        </nav>
         <h1 class="blog-hero-title"><?php echo esc_html($blog_title); ?></h1>
         <?php if ($blog_lead) : ?><p class="blog-hero-lead"><?php echo esc_html($blog_lead); ?></p><?php endif; ?>
     </section>
-
-    <nav class="wedding-projects-breadcrumb blog-breadcrumb" aria-label="Breadcrumb">
-        <a href="<?php echo esc_url(wow_lang_home()); ?>"><?php pll_e('Main'); ?></a>
-        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M0.707031 0.707092L7.70703 7.70709L0.707031 14.7071" stroke="black" stroke-width="2"/></svg>
-        <?php if (wow_is_blog_list()) : ?>
-            <span><?php echo esc_html($blog_title); ?></span>
-        <?php else : ?>
-            <a href="<?php echo esc_url(wow_blog_url()); ?>"><?php echo esc_html(wow_blog_t('Blog', 'Блог')); ?></a>
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M0.707031 0.707092L7.70703 7.70709L0.707031 14.7071" stroke="black" stroke-width="2"/></svg>
-            <span><?php echo esc_html($blog_title); ?></span>
-        <?php endif; ?>
-    </nav>
 
     <?php
     global $wp_query;
@@ -61,7 +60,8 @@ if (wow_is_blog_list()) {
     <?php if (have_posts()) : ?>
     <section class="blog-list">
         <?php if ($blog_is_list && $blog_page === 1) : ?>
-        <h2 class="blog-list-title"><?php echo esc_html(wow_blog_t('More from the blog', 'Больше статей')); ?></h2>
+        <h2 class="blog-list-title"><?php echo esc_html(wow_blog_t('Stay up to date', 'Будьте в курсе')); ?></h2>
+        <p class="blog-list-lead"><?php echo esc_html(wow_blog_t('The latest articles', 'Самые свежие статьи')); ?></p>
         <?php endif; ?>
         <div class="blog-grid">
             <?php while (have_posts()) : the_post(); get_template_part('template-parts/blog/card'); endwhile; ?>

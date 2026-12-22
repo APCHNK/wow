@@ -6,11 +6,10 @@ $blog-accent-dark: #D090FF;
 // ---------- list ----------
 
 .blog-hero {
-    padding: 190px 144px 0;
-    text-align: center;
+    padding: 170px 144px 0;
 
     @media screen and (max-width: 1024px) {
-        padding: 160px 80px 0;
+        padding: 150px 80px 0;
     }
     @media screen and (max-width: 768px) {
         padding: 120px 20px 0;
@@ -18,12 +17,16 @@ $blog-accent-dark: #D090FF;
     @media screen and (max-width: 480px) {
         padding: 100px 12px 0;
     }
+    .blog-breadcrumb {
+        padding: 0;
+        margin-bottom: 32px;
+    }
 }
 
 .blog-hero-title {
     color: #000;
     font-family: "Noto Sans";
-    font-size: clamp(40px, 7vw, 130px);
+    font-size: clamp(40px, 5.4vw, 100px);
     font-weight: 500;
     line-height: 0.85;
     font-variant: all-small-caps;
@@ -32,7 +35,7 @@ $blog-accent-dark: #D090FF;
 
 .blog-hero-lead {
     max-width: 640px;
-    margin: 24px auto 0;
+    margin: 24px 0 0;
     color: #000;
     opacity: 0.8;
     font-family: "Noto Sans";
@@ -55,6 +58,10 @@ $blog-accent-dark: #D090FF;
     svg {
         opacity: 0.8;
     }
+}
+
+.blog-hero + .blog-list {
+    margin-top: 56px;
 }
 
 .blog-list {
@@ -196,7 +203,13 @@ $blog-accent-dark: #D090FF;
 // list page: byline, then the newest article large
 .blog-list-byline {
     @include blog-side-padding;
-    margin-bottom: 40px;
+    margin-top: 48px;
+    margin-bottom: 64px;
+
+    @media screen and (max-width: 768px) {
+        margin-top: 32px;
+        margin-bottom: 40px;
+    }
 }
 
 .blog-top {
@@ -272,8 +285,12 @@ $blog-accent-dark: #D090FF;
     transition: background 0.3s ease;
 }
 
-.blog-list-title {
-    margin-bottom: 40px;
+.blog-list-lead {
+    margin: 14px 0 40px;
+    color: #666;
+    font-family: "Noto Sans";
+    font-size: clamp(15px, 1.15vw, 19px);
+    font-stretch: condensed;
 
     @media screen and (max-width: 768px) {
         margin-bottom: 28px;
